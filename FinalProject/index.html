@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A tool for generating and managing tabletop adversaries.">
+  <title>Nemesis Forge</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">NF</span>
+      <span>
+        <strong>Nemesis Forge</strong>
+      </span>
+    </a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <h1>Build a faction. Give it a face.</h1>
+        <p class="intro-copy">Generate memorable adversaries, place them in a simple hierarchy, and record the pressure points that make them useful at the table.</p>
+      </div>
+      <div class="primary-actions">
+        <button class="button button-primary" id="generate-member" type="button">Generate adversary</button>
+        <button class="button button-secondary" id="generate-faction" type="button">New faction</button>
+        <button class="button button-quiet" id="add-member" type="button">Add manually</button>
+      </div>
+    </section>
+
+    <section class="faction-card" aria-labelledby="faction-name">
+      <div>
+        <p class="eyebrow">Current faction</p>
+        <h2 id="faction-name"></h2>
+        <p id="faction-motto" class="motto"></p>
+      </div>
+      <div class="faction-summary">
+        <div><strong id="member-count">0</strong><span>Members</span></div>
+        <div><strong id="active-count">0</strong><span>Active</span></div>
+        <div><strong id="danger-count">-</strong><span>Threat</span></div>
+      </div>
+      <button class="text-button" id="edit-faction" type="button">Edit faction</button>
+    </section>
+
+    <section class="workspace">
+      <div class="roster-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Roster</p>
+            <h2>Chain of command</h2>
+          </div>
+          <label class="filter">
+            <span class="sr-only">Filter roster</span>
+            <select id="status-filter">
+              <option value="">All statuses</option>
+              <option value="Active">Active</option>
+              <option value="Missing">Missing</option>
+              <option value="Captured">Captured</option>
+              <option value="Defeated">Defeated</option>
+            </select>
+          </label>
+        </div>
+        <div id="roster" class="roster" aria-live="polite"></div>
+      </div>
+
+      <aside id="member-detail" class="detail-panel" aria-live="polite"></aside>
+    </section>
+  </main>
+
+  <footer>
+    <p> Data is stored only in this browser.</p>
+    <button class="text-button" id="reset-demo" type="button">Restore</button>
+  </footer>
+
+  <dialog id="member-dialog">
+    <form id="member-form">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">Character record</p>
+          <h2 id="member-dialog-title">Add adversary</h2>
+        </div>
+        <button class="close-button" type="button" data-close="member-dialog" aria-label="Close dialog">&times;</button>
+      </div>
+      <input id="member-id" type="hidden">
+      <div class="form-grid">
+        <label class="full-field">Name
+          <input id="member-name" required maxlength="60">
+        </label>
+        <label>Role
+          <input id="member-role" required maxlength="50">
+        </label>
+        <label>Rank
+          <select id="member-tier">
+            <option>Leader</option>
+            <option>Inner Circle</option>
+            <option>Commander</option>
+            <option>Specialist</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="member-status">
+            <option>Active</option>
+            <option>Missing</option>
+            <option>Captured</option>
+            <option>Defeated</option>
+          </select>
+        </label>
+        <label>Danger
+          <select id="member-danger">
+            <option>Low</option>
+            <option>Moderate</option>
+            <option>High</option>
+            <option>Severe</option>
+            <option>Legendary</option>
+          </select>
+        </label>
+        <label class="full-field">Motivation
+          <textarea id="member-goal" rows="2" maxlength="180"></textarea>
+        </label>
+        <label class="full-field">Strength
+          <input id="member-strength" maxlength="100">
+        </label>
+        <label class="full-field">Weakness
+          <input id="member-weakness" maxlength="100">
+        </label>
+        <label class="full-field">Secret
+          <textarea id="member-secret" rows="2" maxlength="180"></textarea>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button class="button button-quiet" type="button" data-close="member-dialog">Cancel</button>
+        <button class="button button-primary" type="submit">Save adversary</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="faction-dialog">
+    <form id="faction-form">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">Faction record</p>
+          <h2>Shape the faction</h2>
+        </div>
+        <button class="close-button" type="button" data-close="faction-dialog" aria-label="Close dialog">&times;</button>
+      </div>
+      <label>Faction name
+        <input id="faction-name-input" required maxlength="70">
+      </label>
+      <label>Motto
+        <input id="faction-motto-input" maxlength="120">
+      </label>
+      <div class="dialog-actions">
+        <button class="button button-quiet" type="button" data-close="faction-dialog">Cancel</button>
+        <button class="button button-primary" type="submit">Save faction</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
