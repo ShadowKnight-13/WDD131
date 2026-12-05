@@ -1,6 +1,8 @@
+// Local storage key and the rank order used throughout the roster.
 const STORAGE_KEY = "nemesis-forge-prototype-v1";
 const tiers = ["Leader", "Inner Circle", "Commander", "Specialist"];
 
+// Source material for randomly generated adversaries and factions.
 const catalogs = {
   names: ["Veyra the Pale", "Mordren Ashhand", "Ilyra Nightbloom", "Rook Silverbone", "Astra Dusk", "Krail of the Hollow", "Sable Ren", "Orsik Blackwake"],
   roles: ["Spymaster", "Siege Master", "Inquisitor", "Emissary", "Beast Handler", "Warlock", "Captain", "Scout Commander"],
@@ -17,6 +19,7 @@ const catalogs = {
   ]
 };
 
+// Starter content restored when no valid saved state is available.
 const demoState = {
   faction: { name: "The Ashen Choir", motto: "From ruin, we rise." },
   selectedId: "demo-veyra",
@@ -60,9 +63,11 @@ const demoState = {
   ]
 };
 
+// Current application state is loaded once and then kept in memory.
 let state = loadState();
 let toastTimer;
 
+// Cache the frequently updated UI and form elements.
 const roster = document.querySelector("#roster");
 const detail = document.querySelector("#member-detail");
 const memberDialog = document.querySelector("#member-dialog");
@@ -70,10 +75,12 @@ const factionDialog = document.querySelector("#faction-dialog");
 const memberForm = document.querySelector("#member-form");
 const factionForm = document.querySelector("#faction-form");
 
+// Clone demo data so edits never mutate the original starter state.
 function cloneDemo() {
   return JSON.parse(JSON.stringify(demoState));
 }
 
+// Recover from missing, malformed, or inaccessible browser storage.
 function loadState() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -87,6 +94,7 @@ function loadState() {
   }
 }
 
+// Persist state after an edit and report storage failures to the user.
 function saveState(message) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -97,14 +105,17 @@ function saveState(message) {
   }
 }
 
+// Generate an identifier that is unique enough for local browser records.
 function uid() {
   return `member-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+// Select one random item from an array.
 function pick(list) {
   return list[Math.floor(Math.random() * list.length)];
 }
 
+// Sanitize user-entered values before inserting them into HTML templates.
 function escapeHtml(value = "") {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -114,6 +125,7 @@ function escapeHtml(value = "") {
     .replaceAll("'", "&#039;");
 }
 
+// Build one complete adversary while avoiding recent name duplicates.
 function createRandomMember(tier = pick(tiers)) {
   const existingNames = new Set(state.members.map(member => member.name));
   let name = pick(catalogs.names);
@@ -135,6 +147,7 @@ function createRandomMember(tier = pick(tiers)) {
   };
 }
 
+// Refresh the faction summary and all state-dependent page regions.
 function render() {
   if (!state.members.some(member => member.id === state.selectedId)) {
     state.selectedId = state.members[0]?.id ?? null;
@@ -155,6 +168,7 @@ function render() {
   renderDetail();
 }
 
+// Group the filtered members into the four command tiers.
 function renderRoster() {
   const status = document.querySelector("#status-filter").value;
   const visibleMembers = state.members.filter(member => !status || member.status === status);
@@ -183,6 +197,7 @@ function renderRoster() {
     : `<p class="empty-state">No adversaries match this status.</p>`;
 }
 
+// Display the fields and actions for the currently selected member.
 function renderDetail() {
   const member = state.members.find(item => item.id === state.selectedId);
   if (!member) {
@@ -216,6 +231,7 @@ function renderDetail() {
   `;
 }
 
+// Populate the shared member form for either create or edit mode.
 function openMemberDialog(member = null) {
   memberForm.reset();
   document.querySelector("#member-dialog-title").textContent = member ? "Edit adversary" : "Add adversary";
@@ -233,6 +249,7 @@ function openMemberDialog(member = null) {
   document.querySelector("#member-name").focus();
 }
 
+// Read, validate, and save the member form submission.
 function saveMember(event) {
   event.preventDefault();
   const id = document.querySelector("#member-id").value || uid();
@@ -260,6 +277,7 @@ function saveMember(event) {
   render();
 }
 
+// Replace the current faction and roster with newly generated content.
 function generateFaction() {
   if (!window.confirm("Generate a new faction and replace the current roster?")) return;
   const faction = pick(catalogs.factions);
@@ -274,12 +292,14 @@ function generateFaction() {
   render();
 }
 
+// Populate and open the faction editing dialog.
 function editFaction() {
   document.querySelector("#faction-name-input").value = state.faction.name;
   document.querySelector("#faction-motto-input").value = state.faction.motto;
   factionDialog.showModal();
 }
 
+// Remove the selected member after confirming the destructive action.
 function deleteSelectedMember() {
   const member = state.members.find(item => item.id === state.selectedId);
   if (!member || !window.confirm(`Remove ${member.name} from the roster?`)) return;
@@ -289,6 +309,7 @@ function deleteSelectedMember() {
   render();
 }
 
+// Show short-lived status feedback near the corner of the page.
 function showToast(message) {
   const toast = document.querySelector("#toast");
   window.clearTimeout(toastTimer);
@@ -297,6 +318,7 @@ function showToast(message) {
   toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2600);
 }
 
+// Delegate member selection through the roster container.
 roster.addEventListener("click", event => {
   const card = event.target.closest("[data-member-id]");
   if (!card) return;
@@ -305,6 +327,7 @@ roster.addEventListener("click", event => {
   render();
 });
 
+// Handle edit and delete actions in the selected-member panel.
 detail.addEventListener("click", event => {
   if (event.target.closest("[data-edit-member]")) {
     openMemberDialog(state.members.find(member => member.id === state.selectedId));
@@ -312,6 +335,7 @@ detail.addEventListener("click", event => {
   if (event.target.closest("[data-delete-member]")) deleteSelectedMember();
 });
 
+// Wire the page-level faction and roster actions.
 document.querySelector("#generate-member").addEventListener("click", () => {
   const member = createRandomMember();
   state.members.push(member);
@@ -327,6 +351,7 @@ document.querySelector("#edit-faction").addEventListener("click", editFaction);
 document.querySelector("#status-filter").addEventListener("change", renderRoster);
 memberForm.addEventListener("submit", saveMember);
 
+// Save changes from the faction editing dialog.
 factionForm.addEventListener("submit", event => {
   event.preventDefault();
   state.faction = {
@@ -338,6 +363,7 @@ factionForm.addEventListener("submit", event => {
   render();
 });
 
+// Restore the sample faction after explicit confirmation.
 document.querySelector("#reset-demo").addEventListener("click", () => {
   if (!window.confirm("Restore the prototype demo and discard these changes?")) return;
   state = cloneDemo();
@@ -346,14 +372,17 @@ document.querySelector("#reset-demo").addEventListener("click", () => {
   render();
 });
 
+// Close dialogs from their cancel and close buttons.
 document.querySelectorAll("[data-close]").forEach(button => {
   button.addEventListener("click", () => document.querySelector(`#${button.dataset.close}`).close());
 });
 
+// Allow clicking a dialog's backdrop to close it.
 document.querySelectorAll("dialog").forEach(dialog => {
   dialog.addEventListener("click", event => {
     if (event.target === dialog) dialog.close();
   });
 });
 
+// Draw the initial state after all event handlers are registered.
 render();

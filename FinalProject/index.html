@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Page metadata and shared assets -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="A tool for generating and managing tabletop adversaries.">
@@ -9,9 +10,10 @@
   <script src="script.js" defer></script>
 </head>
 <body>
+  <!-- Site identity -->
   <header class="site-header">
     <a class="brand" href="index.html">
-      <span class="brand-mark" aria-hidden="true">NF</span>
+      <img class="brand-logo" src="images/exec-615ced39-e47f-406c-9620-46bb15d00aee.png" alt="">
       <span>
         <strong>Nemesis Forge</strong>
       </span>
@@ -19,9 +21,10 @@
   </header>
 
   <main>
+    <!-- Intro and the main faction-building actions -->
     <section class="intro">
       <div>
-        <h1>Build a faction. Give it a face.</h1>
+        <h1>Forge your faction.</h1>
         <p class="intro-copy">Generate memorable adversaries, place them in a simple hierarchy, and record the pressure points that make them useful at the table.</p>
       </div>
       <div class="primary-actions">
@@ -31,6 +34,7 @@
       </div>
     </section>
 
+    <!-- Summary information for the currently selected faction -->
     <section class="faction-card" aria-labelledby="faction-name">
       <div>
         <p class="eyebrow">Current faction</p>
@@ -45,6 +49,7 @@
       <button class="text-button" id="edit-faction" type="button">Edit faction</button>
     </section>
 
+    <!-- Roster navigation and selected-member details -->
     <section class="workspace">
       <div class="roster-panel">
         <div class="section-heading">
@@ -70,11 +75,13 @@
     </section>
   </main>
 
+  <!-- Storage notice and demo reset control -->
   <footer>
     <p> Data is stored only in this browser.</p>
     <button class="text-button" id="reset-demo" type="button">Restore</button>
   </footer>
 
+  <!-- Reusable form for creating and editing adversaries -->
   <dialog id="member-dialog">
     <form id="member-form">
       <div class="dialog-heading">
@@ -137,6 +144,7 @@
     </form>
   </dialog>
 
+  <!-- Form for editing faction-level information -->
   <dialog id="faction-dialog">
     <form id="faction-form">
       <div class="dialog-heading">
@@ -159,6 +167,7 @@
     </form>
   </dialog>
 
+  <!-- Temporary feedback shown after user actions -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
