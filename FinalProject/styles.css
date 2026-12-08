@@ -593,6 +593,10 @@ footer p {
     grid-template-columns: 1fr;
   }
 
+ .primary-actions :hover{
+  
+ }
+
   .full-field {
     grid-column: auto;
   }

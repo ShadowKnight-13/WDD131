@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Build and manage a living army of villains, commanders, and followers for your tabletop campaign.">
+  <title>Nemesis Forge | The Living Army</title>
+  <link rel="icon" type="image/png" href="images/exec-615ced39-e47f-406c-9620-46bb15d00aee.png">
+  <link rel="apple-touch-icon" href="images/exec-615ced39-e47f-406c-9620-46bb15d00aee.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="script.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="history-toolbar" role="toolbar" aria-label="Change history">
+    <button id="undo-button" type="button" title="Undo (Ctrl+Z)" aria-keyshortcuts="Control+Z Meta+Z" disabled><span aria-hidden="true">↶</span> Undo</button>
+    <button id="redo-button" type="button" title="Redo (Ctrl+Y)" aria-keyshortcuts="Control+Y Meta+Shift+Z" disabled><span aria-hidden="true">↷</span> Redo</button>
+    <span id="history-status" class="sr-only" aria-live="polite"></span>
+  </div>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Nemesis Forge home">
+      <img src="images/exec-615ced39-e47f-406c-9620-46bb15d00aee.png" width="36" height="36" alt="">
+      <span>
+        <strong>Nemesis Forge</strong>
+        <small>The Living Army</small>
+      </span>
+    </a>
+    <nav aria-label="Main navigation">
+      <button class="nav-button" id="help-button" type="button"><span aria-hidden="true">?</span> Guide</button>
+      <button class="nav-button" id="catalog-button" type="button"><span aria-hidden="true">≡</span> Lists</button>
+      <button class="nav-button" id="preset-button" type="button"><span aria-hidden="true">⌁</span> Stat presets</button>
+      <button class="nav-button" id="relationship-button" type="button"><span aria-hidden="true">⌘</span> Relations</button>
+      <button class="nav-button" id="campaign-button" type="button"><span aria-hidden="true">◷</span> Campaign</button>
+      <button class="nav-button" id="calendar-button" type="button"><span aria-hidden="true">▦</span> Calendar maker</button>
+      <button class="nav-button" id="encounter-button" type="button"><span aria-hidden="true">⚔</span> Encounters</button>
+      <button class="nav-button" id="settings-button" type="button"><span aria-hidden="true">⚙</span> Settings</button>
+    </nav>
+  </header>
+
+  <div class="app-shell">
+    <nav class="app-rail" aria-label="Workbench domains">
+      <button class="app-rail-button active" type="button" data-workspace="roster" aria-current="page" aria-controls="workspace-tools" title="Faction roster"><span aria-hidden="true">◆</span><small>Faction</small></button>
+      <button class="app-rail-button" type="button" data-workspace="relationships" aria-controls="workspace-tools" title="Open relationship network"><span aria-hidden="true">⌘</span><small>Relations</small></button>
+      <button class="app-rail-button" type="button" data-workspace="campaign" aria-controls="workspace-tools" title="Open campaign clock"><span aria-hidden="true">◷</span><small>Campaign</small></button>
+      <button class="app-rail-button" type="button" data-workspace="encounters" aria-controls="workspace-tools" title="Open encounter builder"><span aria-hidden="true">⚔</span><small>Encounters</small></button>
+      <button class="app-rail-button" type="button" data-workspace="library" aria-controls="workspace-tools" title="Open generation library"><span aria-hidden="true">▤</span><small>Library</small></button>
+      <span class="app-rail-spacer"></span>
+      <button class="app-rail-button" type="button" data-workspace="settings" aria-controls="workspace-tools" title="Open settings and backups"><span aria-hidden="true">⚙</span><small>Settings</small></button>
+    </nav>
+    <aside class="workspace-sidebar">
+      <div class="workspace-sidebar-heading">
+        <div>
+          <p class="eyebrow">Workspace</p>
+          <h2 id="workspace-title">Faction</h2>
+        </div>
+        <button class="workspace-collapse" id="workspace-collapse" type="button" aria-label="Collapse workspace menu" aria-expanded="true" aria-controls="workspace-tools" title="Collapse workspace menu">‹</button>
+      </div>
+      <nav id="workspace-tools" aria-label="Workspace tools">
+        <button class="workspace-tool" type="button" data-workspace-fallback="overview"><span aria-hidden="true">◆</span>Faction overview</button>
+        <button class="workspace-tool" type="button" data-workspace-fallback="generate-member"><span aria-hidden="true">✦</span>Generate member</button>
+        <button class="workspace-tool" type="button" data-workspace-fallback="generate-faction"><span aria-hidden="true">◇</span>Generate faction</button>
+        <button class="workspace-tool" type="button" data-workspace-fallback="add-member"><span aria-hidden="true">+</span>Add member</button>
+        <button class="workspace-tool" type="button" data-workspace-fallback="manage-tiers"><span aria-hidden="true">≣</span>Hierarchy rows</button>
+        <button class="workspace-tool" type="button" data-workspace-fallback="manage-chain"><span aria-hidden="true">↳</span>Chain of command</button>
+      </nav>
+      <div class="workspace-tip">
+        <span aria-hidden="true">◆</span>
+        <p id="workspace-tip-text">Select roster cards to inspect NPCs without leaving the current hierarchy view.</p>
+      </div>
+    </aside>
+    <main id="main-content">
+    <section id="faction-workspace" class="domain-workspace">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Faction workbench · Live project</p>
+        <h1>Faction command center</h1>
+        <p class="hero-copy">Build the hierarchy, develop adversaries, and track campaign pressure.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="button button-gold" id="generate-member" type="button"><span aria-hidden="true">✦</span> Generate member</button>
+        <button class="button button-secondary" id="generate-faction" type="button"><span aria-hidden="true">◇</span> Generate faction</button>
+        <button class="button button-ghost" id="add-member" type="button">+ Add member</button>
+      </div>
+    </section>
+
+    <section class="dashboard" aria-label="Army dashboard">
+      <aside class="panel organization-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Project</p>
+            <h2>Faction</h2>
+          </div>
+          <button class="icon-button" id="edit-organization" type="button" aria-label="Edit selected organization" title="Edit organization">✎</button>
+        </div>
+        <label class="sr-only" for="organization-select">Selected organization</label>
+        <select id="organization-select"></select>
+        <p id="organization-description" class="organization-description"></p>
+        <div class="organization-meta">
+          <span id="organization-motto"></span>
+          <span id="organization-threat"></span>
+        </div>
+        <div class="stacked-actions">
+          <button class="button button-secondary" id="add-organization" type="button">+ New organization</button>
+          <button class="button button-secondary" id="print-faction" type="button">Print faction dossier</button>
+          <button class="text-button danger-text" id="delete-organization" type="button">Delete organization</button>
+        </div>
+      </aside>
+
+      <section class="panel detail-panel" id="member-detail" aria-live="polite"></section>
+
+      <aside class="panel overview-panel">
+        <p class="eyebrow">Telemetry</p>
+        <h2>Threat analysis</h2>
+        <div class="stat-grid">
+          <div class="stat">
+            <span id="total-count">0</span>
+            <small>Total</small>
+          </div>
+          <div class="stat stat-active">
+            <span id="active-count">0</span>
+            <small>Active</small>
+          </div>
+          <div class="stat stat-defeated">
+            <span id="defeated-count">0</span>
+            <small>Defeated</small>
+          </div>
+        </div>
+        <div class="threat-block">
+          <span>Rising threat</span>
+          <strong id="average-danger">—</strong>
+          <div class="threat-track"><span id="threat-meter"></span></div>
+        </div>
+        <button class="button button-secondary consequence-button" id="consequence-button" type="button">Campaign consequences <span id="consequence-count">0</span></button>
+        <p class="storage-note"><span aria-hidden="true">◆</span> Saved locally on this device</p>
+      </aside>
+    </section>
+
+    <section class="roster-section">
+      <div class="roster-header">
+        <div>
+          <p class="eyebrow">Asset browser</p>
+          <h2>Faction roster</h2>
+        </div>
+        <div class="roster-header-actions">
+          <p id="results-count" class="results-count"></p>
+          <button class="button button-secondary" id="manage-chain" type="button" hidden>Chain of command</button>
+          <button class="button button-secondary" id="manage-tiers" type="button" hidden>Manage rows</button>
+        </div>
+      </div>
+
+      <div class="filters" role="search">
+        <label class="search-field">
+          <span class="sr-only">Search members</span>
+          <input id="search" type="search" placeholder="Search names, titles, roles, abilities…" aria-describedby="search-help">
+          <span class="sr-only" id="search-help">Search filters the current faction roster as you type.</span>
+        </label>
+        <label>
+          <span class="sr-only">Filter by role</span>
+          <select id="role-filter">
+            <option value="">All roles</option>
+          </select>
+        </label>
+        <label>
+          <span class="sr-only">Filter by status</span>
+          <select id="status-filter">
+            <option value="">All statuses</option>
+            <option value="Active">Active</option>
+            <option value="Missing">Missing</option>
+            <option value="Captured">Captured</option>
+            <option value="Defeated">Defeated</option>
+          </select>
+        </label>
+        <button class="button button-secondary" id="clear-filters" type="button">Clear</button>
+      </div>
+
+      <div class="roster-grid" id="roster"></div>
+      <div class="empty-state" id="empty-state" hidden>
+        <span aria-hidden="true">◇</span>
+        <h3>No adversaries found</h3>
+        <p>Try changing your filters or forge a new member.</p>
+      </div>
+      </section>
+      </section>
+      <section id="domain-workspace" class="domain-workspace domain-placeholder" hidden aria-live="polite"></section>
+    </main>
+  </div>
+
+  <footer>
+    <p>Nemesis Forge · Built for game masters who like their villains complicated.</p>
+    <div class="footer-actions">
+      <a class="text-button" href="guide.html">Site guide</a>
+      <button class="text-button" id="reset-data" type="button">Restore sample data</button>
+    </div>
+  </footer>
+
+  <dialog id="tier-dialog">
+    <div class="dialog-header">
+      <div>
+        <p class="eyebrow">Roster structure</p>
+        <h2>Manage hierarchy rows</h2>
+      </div>
+      <button class="close-button" type="button" data-close="tier-dialog" aria-label="Close">×</button>
+    </div>
+    <p class="dialog-intro">Rows are displayed from highest to lowest authority. Reordering changes every member's rank row immediately.</p>
+    <form id="tier-add-form" class="tier-add-form">
+      <label class="sr-only" for="new-tier-name">New row name</label>
+      <input id="new-tier-name" maxlength="60" required placeholder="New row, such as Advisors">
+      <button class="button button-gold" type="submit">+ Add row</button>
+    </form>
+    <div id="tier-manager-list" class="tier-manager-list"></div>
+    <div class="dialog-actions">
+      <button class="button button-gold" type="button" data-close="tier-dialog">Done</button>
+    </div>
+  </dialog>
+
+  <dialog id="chain-dialog" class="wide-dialog">
+    <div class="dialog-header">
+      <div>
+        <p class="eyebrow">Bulk reporting</p>
+        <h2>Chain of command</h2>
+      </div>
+      <button class="close-button" type="button" data-close="chain-dialog" aria-label="Close">×</button>
+    </div>
+    <p class="dialog-intro">Select any number of adversaries, choose one superior, and apply the change together. Reporting loops are blocked automatically.</p>
+    <div class="chain-layout">
+      <section>
+        <div class="subsection-heading">
+          <h3>Subordinates</h3>
+          <div class="chain-selection-actions">
+            <button class="text-button" id="chain-select-all" type="button">Select all</button>
+            <button class="text-button" id="chain-clear-selection" type="button">Clear</button>
+          </div>
+        </div>
+        <div id="chain-member-list" class="chain-member-list"></div>
+      </section>
+      <aside class="chain-assignment">
+        <p class="eyebrow">Bulk assignment</p>
+        <strong id="chain-selected-count">0 selected</strong>
+        <label>New superior
+          <select id="chain-superior"></select>
+        </label>
+        <button class="button button-gold" id="apply-chain" type="button">Assign selected</button>
+        <button class="button button-secondary" id="clear-chain" type="button">Make selected independent</button>
+        <div class="chain-auto">
+          <p>Rebuild the faction using the nearest higher rank for every member. Top-row members become independent.</p>
+          <button class="button button-secondary" id="auto-chain" type="button">Auto-arrange entire faction</button>
+        </div>
+      </aside>
+    </div>
+  </dialog>
+
+  <dialog id="member-dialog">
+    <form id="member-form">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Character record</p>
+          <h2 id="member-dialog-title">Add army member</h2>
+        </div>
+        <button class="close-button" type="button" data-close="member-dialog" aria-label="Close">×</button>
+      </div>
+      <input id="member-id" type="hidden">
+      <div class="form-grid">
+        <label>Name
+          <input id="member-name" name="name" required maxlength="60" placeholder="Veyra" list="name-options">
+        </label>
+        <label>Gender
+          <select id="member-gender" name="gender">
+            <option value="F">Female (F)</option>
+            <option value="M">Male (M)</option>
+          </select>
+        </label>
+        <label class="full-field">Title or descriptor
+          <input id="member-title" name="title" maxlength="80" placeholder="The Pale" list="title-options">
+          <small class="field-hint">Combined display: <strong id="member-display-preview">Veyra the Pale</strong></small>
+        </label>
+        <label>Defining feature type
+          <select id="member-titleFeatureType" name="titleFeatureType">
+            <option>Strength</option>
+            <option>Weakness</option>
+            <option>Ability</option>
+            <option>Item</option>
+          </select>
+        </label>
+        <label>Defining feature
+          <input id="member-titleFeature" name="titleFeature" maxlength="180" placeholder="Bone-white armor that amplifies battle hymns">
+        </label>
+        <label class="portrait-field full-field">Portrait
+          <span class="portrait-upload">
+            <img id="member-portrait-preview" alt="Portrait preview" hidden>
+            <span id="portrait-placeholder">Choose a small image (PNG, JPG, or WebP)</span>
+            <input id="member-portrait" name="portraitFile" type="file" accept="image/png,image/jpeg,image/webp">
+          </span>
+          <button class="text-button danger-text" id="remove-portrait" type="button" hidden>Remove portrait</button>
+        </label>
+        <label>Hierarchy tier
+          <select id="member-tier" name="tier"></select>
+        </label>
+        <label>Reports to
+          <select id="member-reportsTo" name="reportsTo">
+            <option value="">No direct superior</option>
+          </select>
+        </label>
+        <label>Role
+          <input id="member-role" name="role" list="role-options" required maxlength="60" placeholder="Lieutenant">
+        </label>
+        <label>Status
+          <select id="member-status" name="status">
+            <option>Active</option>
+            <option>Missing</option>
+            <option>Captured</option>
+            <option>Defeated</option>
+          </select>
+        </label>
+        <label>Danger level
+          <select id="member-danger" name="danger">
+            <option>Low</option>
+            <option selected>Moderate</option>
+            <option>High</option>
+            <option>Severe</option>
+            <option>Legendary</option>
+          </select>
+        </label>
+        <label>Species / origin
+          <input id="member-origin" name="origin" maxlength="60" placeholder="Ash-born human">
+        </label>
+        <label>Combat level / CR
+          <input id="member-level" name="level" type="number" min="1" max="30" step="1" placeholder="Auto from danger">
+        </label>
+        <label>Stat block preset
+          <select id="member-presetId" name="presetId"></select>
+          <button class="text-button" id="manage-presets-from-member" type="button">Manage presets</button>
+        </label>
+        <label class="full-field">Stat block source
+          <select id="member-statBlockMode" name="statBlockMode">
+            <option value="generated">Generate from Nemesis Forge</option>
+            <option value="custom">Write a custom stat block</option>
+            <option value="upload">Upload a stat block file</option>
+            <option value="link">Use an external link</option>
+          </select>
+        </label>
+        <label class="full-field stat-block-field" id="custom-stat-block-field">Custom stat block
+          <textarea id="member-statBlockCustom" name="statBlockCustom" rows="8" maxlength="12000" placeholder="Paste or write the complete stat block here…"></textarea>
+          <small class="field-hint">Plain text is preserved exactly and displayed without running embedded code.</small>
+        </label>
+        <label class="full-field stat-block-field" id="uploaded-stat-block-field">Uploaded stat block
+          <span class="portrait-upload">
+            <input id="member-statBlockFile" name="statBlockFile" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain">
+            <span id="statblock-file-label">PNG, JPG, WebP, PDF, or text · 2 MB maximum</span>
+          </span>
+          <button class="text-button danger-text" id="remove-statblock-file" type="button" hidden>Remove uploaded file</button>
+        </label>
+        <label class="full-field stat-block-field" id="linked-stat-block-field">Stat block URL
+          <input id="member-statBlockUrl" name="statBlockUrl" type="url" placeholder="https://…">
+          <small class="field-hint">Use a complete HTTP or HTTPS link.</small>
+        </label>
+        <label class="full-field">Strengths
+          <input id="member-strengths" name="strengths" maxlength="180" placeholder="Tactical patience, commanding presence">
+        </label>
+        <label class="full-field">Weaknesses
+          <input id="member-weaknesses" name="weaknesses" maxlength="180" placeholder="Pride, distrust of magic">
+        </label>
+        <label>Fears
+          <input id="member-fears" name="fears" maxlength="140" placeholder="Being forgotten">
+        </label>
+        <label>Goals
+          <input id="member-goals" name="goals" maxlength="140" placeholder="Restore the fallen city">
+        </label>
+        <label class="full-field">Relationships
+          <textarea id="member-relationships" name="relationships" rows="2" maxlength="300" placeholder="Who do they protect, resent, owe, or secretly love?"></textarea>
+        </label>
+        <label class="full-field">Secrets & notes
+          <textarea id="member-notes" name="notes" rows="3" maxlength="500" placeholder="A secret motive, useful rumor, or encounter note…"></textarea>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button class="button button-ghost" type="button" data-close="member-dialog">Cancel</button>
+        <button class="button button-gold" type="submit">Save member</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="organization-dialog">
+    <form id="organization-form">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Faction record</p>
+          <h2 id="organization-dialog-title">New organization</h2>
+        </div>
+        <button class="close-button" type="button" data-close="organization-dialog" aria-label="Close">×</button>
+      </div>
+      <input id="organization-id" type="hidden">
+      <div class="form-grid single-column">
+        <label>Name
+          <input id="organization-name" required maxlength="80" placeholder="The Ashen Choir">
+        </label>
+        <label>Description
+          <textarea id="organization-description-input" rows="3" maxlength="400" required placeholder="What does this faction want, and who fears them?"></textarea>
+        </label>
+        <label>Motto
+          <input id="organization-motto-input" maxlength="120" placeholder="From ruin, we rise.">
+        </label>
+        <label>Threat
+          <select id="organization-threat-input">
+            <option>Local</option>
+            <option selected>Regional</option>
+            <option>Kingdom-wide</option>
+            <option>World-ending</option>
+          </select>
+        </label>
+        <label>Hierarchy tiers
+          <textarea id="organization-tiers-input" rows="5" required placeholder="Leader&#10;Inner Circle&#10;Commanders&#10;Specialists&#10;Rank and File"></textarea>
+          <small class="field-hint">One tier per line, highest authority first. Existing members keep their current tier name if possible.</small>
+        </label>
+        <label>Automatic succession
+          <select id="organization-succession-mode">
+            <option value="none">Manual — leave command vacant</option>
+            <option value="danger">Highest danger direct report</option>
+            <option value="seniority">Highest-ranked direct report</option>
+            <option value="designated">Designated successor</option>
+          </select>
+          <small class="field-hint">Used when a top-tier leader becomes captured or defeated.</small>
+        </label>
+        <label>Designated successor
+          <select id="organization-successor">
+            <option value="">Choose a member</option>
+          </select>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button class="button button-ghost" type="button" data-close="organization-dialog">Cancel</button>
+        <button class="button button-gold" type="submit">Save organization</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="catalog-dialog">
+    <form id="catalog-form">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Generator customization</p>
+          <h2>Edit generation lists</h2>
+        </div>
+        <button class="close-button" type="button" data-close="catalog-dialog" aria-label="Close">×</button>
+      </div>
+      <p class="dialog-intro">Choose a character attribute and edit the possible results. Enter one option per line; generated members will draw from these saved lists.</p>
+      <label>Attribute list
+        <select id="catalog-category"></select>
+      </label>
+      <label class="catalog-list-label">Available options
+        <textarea id="catalog-values" rows="13" required spellcheck="true"></textarea>
+        <small class="field-hint" id="catalog-format-hint">Enter one option per line.</small>
+      </label>
+      <p class="catalog-count" id="catalog-count"></p>
+      <div class="dialog-actions catalog-actions">
+        <button class="text-button danger-text" id="reset-catalog" type="button">Restore this list</button>
+        <span class="action-spacer"></span>
+        <button class="button button-ghost" type="button" data-close="catalog-dialog">Cancel</button>
+        <button class="button button-gold" type="submit">Save list</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="faction-generator-dialog">
+    <form id="faction-generator-form">
+      <div class="dialog-header">
+        <div><p class="eyebrow">Bulk creation</p><h2>Generate a faction</h2></div>
+        <button class="close-button" type="button" data-close="faction-generator-dialog" aria-label="Close">×</button>
+      </div>
+      <p class="dialog-intro">Build an organization, assign every member a hierarchy tier and superior, generate typed relationships, and prepare combat presets in one step.</p>
+      <div class="form-grid">
+        <label class="full-field">Faction name
+          <input id="faction-generator-name" maxlength="80" placeholder="Leave blank for a generated name">
+        </label>
+        <label>Faction size
+          <input id="faction-generator-size" type="number" min="3" max="30" value="10" required>
+        </label>
+        <label>Overall danger
+          <select id="faction-generator-danger">
+            <option>Low</option>
+            <option>Moderate</option>
+            <option selected>High</option>
+            <option>Severe</option>
+            <option>Legendary</option>
+          </select>
+        </label>
+        <label>Leadership style
+          <select id="faction-generator-style">
+            <option value="council">Council — multiple high-ranking leaders</option>
+            <option value="tyrant" selected>Tyrant — one supreme leader</option>
+            <option value="triumvirate">Triumvirate — three competing leaders</option>
+          </select>
+        </label>
+        <label>Organization threat
+          <select id="faction-generator-threat">
+            <option>Local</option>
+            <option selected>Regional</option>
+            <option>Kingdom-wide</option>
+            <option>World-ending</option>
+          </select>
+        </label>
+        <label class="full-field">Hierarchy tiers
+          <textarea id="faction-generator-tiers" rows="5">Leader&#10;Inner Circle&#10;Commanders&#10;Specialists&#10;Rank and File</textarea>
+          <small class="field-hint">One per line, highest authority first.</small>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button class="button button-ghost" type="button" data-close="faction-generator-dialog">Cancel</button>
+        <button class="button button-gold" type="submit">Generate faction</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="preset-dialog" class="wide-dialog">
+    <div class="dialog-header">
+      <div><p class="eyebrow">Combat archetypes</p><h2>Stat block presets</h2></div>
+      <button class="close-button" type="button" data-close="preset-dialog" aria-label="Close">×</button>
+    </div>
+    <div class="preset-layout">
+      <form id="preset-form" class="preset-form">
+        <input id="preset-id" type="hidden">
+        <label>Name
+          <input id="preset-name" maxlength="60" required placeholder="Mastermind">
+        </label>
+        <label>Primary ability
+          <select id="preset-primary">
+            <option>STR</option><option>DEX</option><option>CON</option><option>INT</option><option>WIS</option><option>CHA</option>
+          </select>
+        </label>
+        <label>Armor style
+          <select id="preset-armor">
+            <option value="light">Light armor</option>
+            <option value="medium">Medium armor</option>
+            <option value="heavy">Heavy armor</option>
+            <option value="arcane">Arcane ward</option>
+          </select>
+        </label>
+        <label>Mobility
+          <input id="preset-speed" type="number" min="20" max="60" value="30" required>
+        </label>
+        <label>Armor bonus
+          <input id="preset-armor-bonus" type="number" min="0" max="10" value="2" required>
+        </label>
+        <label>Damage die
+          <select id="preset-damage-die"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option></select>
+        </label>
+        <label class="full-field">Signature trait
+          <textarea id="preset-trait" rows="2" maxlength="260" placeholder="Once per round, this creature can..."></textarea>
+        </label>
+        <label class="full-field">Signature action
+          <textarea id="preset-action" rows="2" maxlength="300" placeholder="A special maneuver tied to this archetype. Use {dc} for save DC and {cr} for CR."></textarea>
+        </label>
+        <div class="preset-form-actions">
+          <button class="button button-secondary" id="new-preset" type="button">New preset</button>
+          <button class="button button-gold" type="submit">Save preset</button>
+        </div>
+      </form>
+      <section>
+        <p class="eyebrow">Saved presets</p>
+        <div id="preset-list" class="preset-list"></div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="statblock-dialog">
+    <div class="dialog-header">
+      <div>
+        <p class="eyebrow" id="statblock-system-label">Combat record</p>
+        <h2 id="statblock-title">Stat block</h2>
+      </div>
+      <button class="close-button" type="button" data-close="statblock-dialog" aria-label="Close">×</button>
+    </div>
+    <div id="statblock-content"></div>
+    <div class="dialog-actions">
+      <button class="button button-secondary" id="edit-member-statblock" type="button">Edit source</button>
+      <button class="button button-secondary" id="download-token" type="button">Download VTT token</button>
+      <button class="button button-secondary" id="print-member" type="button">Print dossier</button>
+      <button class="button button-gold" type="button" data-close="statblock-dialog">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="timeline-dialog">
+    <div class="dialog-header">
+      <div>
+        <p class="eyebrow">Campaign history</p>
+        <h2 id="timeline-title">Member timeline</h2>
+      </div>
+      <button class="close-button" type="button" data-close="timeline-dialog" aria-label="Close">×</button>
+    </div>
+    <form id="event-form" class="event-form">
+      <input id="event-member-id" type="hidden">
+      <input id="event-id" type="hidden">
+      <label>Date / session
+        <input id="event-date" maxlength="60" placeholder="Session 12 or 17 Winterwane" required>
+      </label>
+      <label>Event
+        <input id="event-title" maxlength="100" placeholder="Defected during the siege" required>
+      </label>
+      <label>Type
+        <select id="event-type">
+          <option>Encounter</option>
+          <option>Relationship</option>
+          <option>Promotion</option>
+          <option>Injury</option>
+          <option>Defection</option>
+          <option>Alliance</option>
+          <option>Faction change</option>
+          <option>Discovery</option>
+        </select>
+      </label>
+      <label class="full-field">Details
+        <textarea id="event-notes" rows="3" maxlength="500" placeholder="What changed, and what should the GM remember?"></textarea>
+      </label>
+      <button class="button button-gold" type="submit">Add event</button>
+    </form>
+    <div id="timeline-list" class="timeline-list"></div>
+  </dialog>
+
+  <dialog id="relationship-dialog" class="wide-dialog">
+    <div class="dialog-header">
+      <div>
+        <p class="eyebrow">Command structure</p>
+        <h2>Relationship map</h2>
+      </div>
+      <button class="close-button" type="button" data-close="relationship-dialog" aria-label="Close">×</button>
+    </div>
+    <p class="dialog-intro">Cards are arranged by hierarchy. Arrows show direct reporting relationships; select a card to open that member.</p>
+    <div id="relationship-map" class="relationship-map"></div>
+  </dialog>
+
+  <dialog id="relationship-editor-dialog">
+    <div class="dialog-header">
+      <div>
+        <p class="eyebrow">Social web</p>
+        <h2 id="relationship-editor-title">Relationships</h2>
+      </div>
+      <button class="close-button" type="button" data-close="relationship-editor-dialog" aria-label="Close">×</button>
+    </div>
+    <form id="relationship-form" class="relationship-form">
+      <input id="relationship-id" type="hidden">
+      <input id="relationship-source-id" type="hidden">
+      <label>Connected character
+        <select id="relationship-target" required></select>
+      </label>
+      <label>Relationship type
+        <select id="relationship-type">
+          <option>Loyalty</option>
+          <option>Rivalry</option>
+          <option>Family</option>
+          <option>Debt</option>
+          <option>Romance</option>
+          <option>Secret allegiance</option>
+          <option>Alliance</option>
+          <option>Fear</option>
+          <option>Betrayal</option>
+        </select>
+      </label>
+      <label>Strength
+        <select id="relationship-strength">
+          <option value="1">1 — Faint</option>
+          <option value="2">2 — Developing</option>
+          <option value="3" selected>3 — Significant</option>
+          <option value="4">4 — Defining</option>
+          <option value="5">5 — Unbreakable</option>
+        </select>
+      </label>
+      <label class="relationship-secret">
+        <input id="relationship-secret" type="checkbox">
+        Secret relationship
+      </label>
+      <label class="full-field">Notes
+        <textarea id="relationship-notes" rows="3" maxlength="400" placeholder="How did this bond form? What could break it?"></textarea>
+      </label>
+      <button class="button button-gold relationship-submit" type="submit">Save relationship</button>
+    </form>
+    <div id="relationship-list" class="relationship-list"></div>
+  </dialog>
+
+  <dialog id="consequence-dialog">
+    <div class="dialog-header">
+      <div>
+        <p class="eyebrow">Campaign fallout</p>
+        <h2>Consequences to resolve</h2>
+      </div>
+      <button class="close-button" type="button" data-close="consequence-dialog" aria-label="Close">×</button>
+    </div>
+    <p class="dialog-intro">These prompts are created when command changes, members fall, and relationships become unstable. Resolve or revise them as the campaign develops.</p>
+    <div id="consequence-list" class="consequence-list"></div>
+    <div class="dialog-actions">
+      <button class="button button-gold" type="button" data-close="consequence-dialog">Done</button>
+    </div>
+  </dialog>
+
+  <dialog id="campaign-dialog" class="wide-dialog">
+    <div class="dialog-header">
+      <div>
+        <p class="eyebrow">Living campaign</p>
+        <h2 id="campaign-title">Campaign clock</h2>
+      </div>
+      <button class="close-button" type="button" data-close="campaign-dialog" aria-label="Close">×</button>
+    </div>
+    <section class="campaign-clock" aria-label="Campaign clock">
+      <div>
+        <span>Calendar day</span>
+        <strong id="campaign-day-number">1</strong>
+      </div>
+      <div>
+        <span>In-world date</span>
+        <strong id="campaign-date">Day 1</strong>
+      </div>
+      <div>
+        <span>Elapsed time</span>
+        <strong id="campaign-days">0 days</strong>
+      </div>
+      <div class="campaign-clock-actions">
+        <button class="button button-secondary" id="edit-calendar" type="button">Custom calendar</button>
+        <button class="button button-gold" id="advance-campaign" type="button">Advance time</button>
+      </div>
+    </section>
+    <section id="campaign-calendar-panel" class="campaign-calendar-panel" aria-label="Calendar preview">
+      <div class="calendar-preview-heading">
+        <div><p class="eyebrow">Current calendar</p><h3 id="calendar-preview-title">Campaign calendar</h3></div>
+        <span id="calendar-preview-summary"></span>
+      </div>
+      <div id="calendar-grid" class="calendar-grid"></div>
+    </section>
+
+    <div class="campaign-grid">
+      <section class="campaign-column">
+        <div class="subsection-heading">
+          <div><p class="eyebrow">Faction activity</p><h3>Event log</h3></div>
+          <button class="button button-secondary" id="new-campaign-event" type="button">+ Faction event</button>
+        </div>
+        <form id="campaign-event-form" class="campaign-form" hidden>
+          <input id="campaign-event-id" type="hidden">
+          <label>Title
+            <input id="campaign-event-title" maxlength="100" required placeholder="The southern outpost falls">
+          </label>
+          <label>Type
+            <select id="campaign-event-type">
+              <option>Faction activity</option>
+              <option>Encounter</option>
+              <option>Betrayal</option>
+              <option>Promotion</option>
+              <option>Setback</option>
+              <option>Victory</option>
+              <option>New intelligence</option>
+            </select>
+          </label>
+          <label>In-world day
+            <input id="campaign-event-day" type="number" min="1" required value="1">
+          </label>
+          <label>Date label
+            <input id="campaign-event-date-label" maxlength="80" placeholder="8 Winterwane, Year 742">
+          </label>
+          <label class="full-field">Involved members
+            <select id="campaign-event-members" multiple size="4"></select>
+            <small class="field-hint">Ctrl/Cmd-click to select more than one. Events are copied to their timelines.</small>
+          </label>
+          <label class="full-field">Details
+            <textarea id="campaign-event-notes" rows="3" maxlength="500" required placeholder="What happened, and how does it affect the faction?"></textarea>
+          </label>
+          <div class="campaign-form-actions">
+            <button class="button button-ghost" id="cancel-campaign-event" type="button">Cancel</button>
+            <button class="button button-gold" type="submit">Save event</button>
+          </div>
+        </form>
+        <div id="campaign-event-list" class="campaign-event-list"></div>
+      </section>
+
+      <section class="campaign-column">
+        <div class="subsection-heading">
+          <div><p class="eyebrow">Long-term pressure</p><h3>Active schemes</h3></div>
+          <button class="button button-secondary" id="new-scheme" type="button">+ New scheme</button>
+        </div>
+        <form id="scheme-form" class="campaign-form" hidden>
+          <input id="scheme-id" type="hidden">
+          <label>Scheme
+            <input id="scheme-title" maxlength="100" required placeholder="Breach the capital's north gate">
+          </label>
+          <label>Owner
+            <select id="scheme-owner"></select>
+          </label>
+          <label>Deadline day
+            <input id="scheme-deadline" type="number" min="1" required>
+          </label>
+          <label>Status
+            <select id="scheme-status">
+              <option>Planning</option>
+              <option>Active</option>
+              <option>Completed</option>
+              <option>Failed</option>
+            </select>
+          </label>
+          <label class="full-field">Success condition
+            <textarea id="scheme-success" rows="2" maxlength="300" required placeholder="The gate guard is bribed and the city signal is blocked."></textarea>
+          </label>
+          <label class="full-field">Failure consequence
+            <textarea id="scheme-consequence" rows="2" maxlength="300" required placeholder="The faction's spy network is exposed."></textarea>
+          </label>
+          <div class="campaign-form-actions">
+            <button class="button button-ghost" id="cancel-scheme" type="button">Cancel</button>
+            <button class="button button-gold" type="submit">Save scheme</button>
+          </div>
+        </form>
+        <div id="scheme-list" class="scheme-list"></div>
+      </section>
+    </div>
+
+    <section class="world-timeline-section">
+      <div class="subsection-heading">
+        <div><p class="eyebrow">Chronology</p><h3>Campaign timeline</h3></div>
+        <span class="timeline-legend"><i></i> Event <i></i> Scheme deadline</span>
+      </div>
+      <div id="world-timeline" class="world-timeline"></div>
+    </section>
+  </dialog>
+
+  <dialog id="advance-dialog">
+    <form id="advance-form">
+      <div class="dialog-header">
+        <div><p class="eyebrow">Pass the time</p><h2>Advance campaign clock</h2></div>
+        <button class="close-button" type="button" data-close="advance-dialog" aria-label="Close">×</button>
+      </div>
+      <div class="form-grid">
+        <label>Days to advance
+          <input id="advance-days" type="number" min="1" max="3650" value="1" required>
+        </label>
+        <label class="full-field">Date label override
+          <input id="advance-date-label" maxlength="80" placeholder="18 Winterwane, Year 742">
+          <small class="field-hint">Available without a custom calendar. Preview: <strong id="advance-date-preview"></strong></small>
+        </label>
+      </div>
+      <p class="settings-note">Advancing the in-world date can trigger scheme deadlines and create campaign consequences.</p>
+      <div class="dialog-actions">
+        <button class="button button-ghost" type="button" data-close="advance-dialog">Cancel</button>
+        <button class="button button-gold" type="submit">Advance campaign</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="calendar-dialog" class="wide-dialog">
+    <form id="calendar-form">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Timekeeping system</p>
+          <h2>Custom campaign calendar</h2>
+        </div>
+        <button class="close-button" type="button" data-close="calendar-dialog" aria-label="Close">×</button>
+      </div>
+      <p class="dialog-intro">Define your world's week, months, and starting date. Campaign day 1 is mapped to this date, and future days are calculated automatically.</p>
+      <div class="calendar-maker-layout">
+        <div class="form-grid calendar-settings">
+          <label class="full-field">Calendar name
+            <input id="calendar-name" maxlength="80" required value="The Common Reckoning">
+          </label>
+          <label>Starting year
+            <input id="calendar-start-year" type="number" min="-100000" max="100000" value="1" required>
+          </label>
+          <label>Year label
+            <input id="calendar-year-label" maxlength="30" placeholder="Year, Age, AR" value="Year">
+          </label>
+          <label>Starting month
+            <select id="calendar-start-month"></select>
+          </label>
+          <label>Starting day
+            <input id="calendar-start-day" type="number" min="1" value="1" required>
+          </label>
+          <label class="full-field">Weekdays
+            <textarea id="calendar-weekdays" rows="4" required>Moonday&#10;Godsday&#10;Midweek&#10;Starfall&#10;Highday&#10;Restday&#10;Sunsday</textarea>
+            <small class="field-hint">One weekday per line. Weekday 1 begins the campaign calendar.</small>
+          </label>
+          <label class="full-field">Months
+            <textarea id="calendar-months" rows="12" required>Deepwinter | 30&#10;Thawmere | 30&#10;Seedswake | 30&#10;Rainmoot | 30&#10;Blossomtide | 30&#10;Highsun | 30&#10;Reaping | 30&#10;Harvestwane | 30&#10;Emberfall | 30&#10;Frostmere | 30&#10;Longnight | 30&#10;Starrest | 30</textarea>
+            <small class="field-hint">One per line: Month name | days in month.</small>
+          </label>
+        </div>
+        <aside class="calendar-maker-preview">
+          <p class="eyebrow">Starting-date preview</p>
+          <h3 id="calendar-definition-preview">1 Deepwinter, Year 1</h3>
+          <div class="calendar-rules">
+            <span id="calendar-month-count">12 months</span>
+            <span id="calendar-week-count">7-day week</span>
+            <strong id="calendar-year-length">360 days per year</strong>
+          </div>
+          <button class="button button-secondary" id="use-simple-calendar" type="button">Use 12 × 30-day calendar</button>
+          <button class="button button-secondary" id="use-realistic-calendar" type="button">Use 12-month Earth-like calendar</button>
+          <p class="settings-note">Calendar changes preserve scheme and event campaign-day values, then recalculate their displayed dates.</p>
+        </aside>
+      </div>
+      <div class="dialog-actions">
+        <button class="button button-ghost danger-text" id="remove-calendar" type="button">Return to simple day counter</button>
+        <button class="button button-ghost" type="button" data-close="calendar-dialog">Cancel</button>
+        <button class="button button-gold" type="submit">Save calendar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog">
+    <form id="settings-form">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Rules & data</p>
+          <h2>Settings and backup</h2>
+        </div>
+        <button class="close-button" type="button" data-close="settings-dialog" aria-label="Close">×</button>
+      </div>
+      <div class="form-grid">
+        <label>Game system
+          <select id="game-system">
+            <option value="5e">D&D 5e (2014)</option>
+            <option value="5.5e">D&D 5.5e (2024)</option>
+          </select>
+        </label>
+        <label>Average party level
+          <input id="party-level" type="number" min="1" max="20" required value="5">
+        </label>
+        <label>Party size
+          <input id="party-size" type="number" min="1" max="10" required value="4">
+        </label>
+        <label>Portrait compression
+          <select id="portrait-quality">
+            <option value="0.72">Balanced (recommended)</option>
+            <option value="0.5">Small files</option>
+            <option value="0.88">Higher quality</option>
+          </select>
+        </label>
+        <label class="setting-check">
+          <input id="high-contrast" type="checkbox">
+          High-contrast colors
+        </label>
+        <label class="setting-check">
+          <input id="reduce-motion" type="checkbox">
+          Reduce animations
+        </label>
+      </div>
+      <div class="keyboard-help">
+        <h3>Keyboard roster controls</h3>
+        <p><kbd>Enter</kbd> selects a focused card. <kbd>Alt</kbd> + <kbd>↑/↓</kbd> changes rank. <kbd>Alt</kbd> + <kbd>←</kbd> assigns the selected superior; <kbd>Alt</kbd> + <kbd>→</kbd> removes the superior. <kbd>Ctrl</kbd> + <kbd>Z/Y</kbd> undoes or redoes saved changes.</p>
+      </div>
+      <div class="backup-panel">
+        <h3>Backup your forge</h3>
+        <p>Export all organizations, members, stat blocks, portraits, histories, catalogs, and settings as one JSON file.</p>
+        <div class="backup-actions">
+          <button class="button button-secondary" id="export-data" type="button">Export JSON</button>
+          <label class="button button-secondary file-button">Import JSON
+            <input id="import-data" type="file" accept="application/json,.json">
+          </label>
+        </div>
+      </div>
+      <p class="settings-note">Nemesis Forge is an independent, fan-made campaign tool. Stat blocks are original interpretations intended for GM customization.</p>
+      <div class="dialog-actions">
+        <button class="button button-ghost" type="button" data-close="settings-dialog">Cancel</button>
+        <button class="button button-gold" type="submit">Save settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="encounter-dialog" class="wide-dialog">
+    <div class="dialog-header">
+      <div><p class="eyebrow">Session preparation</p><h2>Encounter builder</h2></div>
+      <button class="close-button" type="button" data-close="encounter-dialog" aria-label="Close">×</button>
+    </div>
+    <div class="encounter-layout">
+      <section class="encounter-form-column">
+        <form id="encounter-form">
+          <input id="encounter-id" type="hidden">
+          <div class="form-grid">
+            <label class="full-field">Encounter name
+              <input id="encounter-name" maxlength="100" required placeholder="Assault on the Ashen Gate">
+            </label>
+            <label>Location
+              <input id="encounter-location" maxlength="100" placeholder="Ruined cathedral">
+            </label>
+            <label>Encounter type
+              <select id="encounter-type">
+                <option>Combat</option>
+                <option>Negotiation</option>
+                <option>Ambush</option>
+                <option>Defense</option>
+                <option>Social pressure</option>
+                <option>Mixed encounter</option>
+              </select>
+            </label>
+            <label class="full-field">Objective
+              <textarea id="encounter-objective" rows="2" maxlength="300" placeholder="What does this scene demand from the party?"></textarea>
+            </label>
+            <label class="full-field">GM notes
+              <textarea id="encounter-notes" rows="4" maxlength="600" placeholder="Terrain, reinforcements, exits, surrender conditions, and secrets…"></textarea>
+            </label>
+          </div>
+          <fieldset class="encounter-roster">
+            <legend>Choose participants</legend>
+            <div id="encounter-member-options"></div>
+          </fieldset>
+          <div class="dialog-actions">
+            <button class="button button-secondary" id="new-encounter" type="button">New encounter</button>
+            <button class="button button-gold" type="submit">Save encounter</button>
+          </div>
+        </form>
+      </section>
+      <aside class="encounter-sidebar">
+        <section class="encounter-metrics" id="encounter-metrics"></section>
+        <div class="saved-encounter-heading">
+          <h3>Saved encounters</h3>
+          <span id="saved-encounter-count">0</span>
+        </div>
+        <div id="saved-encounter-list" class="saved-encounter-list"></div>
+        <div class="encounter-export-actions">
+          <button class="button button-secondary" id="print-encounter-sheet" type="button">Print encounter sheet</button>
+          <button class="button button-secondary" id="print-encounter-handout" type="button">Print player handout</button>
+        </div>
+      </aside>
+    </div>
+  </dialog>
+
+  <dialog id="help-dialog">
+    <div class="dialog-header">
+      <div>
+        <p class="eyebrow">Quick guide</p>
+        <h2>Using Nemesis Forge</h2>
+      </div>
+      <button class="close-button" type="button" data-close="help-dialog" aria-label="Close">×</button>
+    </div>
+    <div class="help-steps">
+      <p><strong>1. Choose a faction.</strong> Switch organizations from the dashboard, or create your own.</p>
+      <p><strong>2. Build its cast.</strong> Generate a fully detailed adversary or add one manually.</p>
+      <p><strong>3. Keep the campaign moving.</strong> Edit relationships and notes, track status, and use search and filters.</p>
+      <p><strong>4. Your records stay with you.</strong> Everything is saved to local storage in this browser. Clearing browser data will remove it.</p>
+    </div>
+    <div class="dialog-actions">
+      <button class="button button-gold" type="button" data-close="help-dialog">Start forging</button>
+    </div>
+  </dialog>
+
+  <datalist id="role-options"></datalist>
+  <datalist id="name-options"></datalist>
+  <datalist id="title-options"></datalist>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
