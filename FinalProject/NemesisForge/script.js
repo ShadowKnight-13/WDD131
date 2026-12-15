@@ -1,6 +1,7 @@
 import { SITE_INFO } from "./modules/site-info.js";
 
 const STORAGE_KEY = "nemesis-forge-data-v1";
+const TOUR_STORAGE_KEY = "nemesis-forge-tour-complete";
 
 const defaultCatalogs = {
   names: [
@@ -111,7 +112,8 @@ const defaultCatalogs = {
     "Aarakocra sky-pirate", "Abyssal-blooded sorcerer", "Ancient mummy courtier", "Aquatic elf privateer", "Bugbear shield-sage", "Cloud-giant exile", "Crowned goblin", "Deep gnome artificer", "Dhampir physician", "Dragonborn clanless wanderer", "Drow reformer", "Duergar conspiracy heir",
     "Elemental-bonded human", "Fallen aasimar knight", "Feywild changeling", "Firbolg plague herbalist", "Forest goliath guardian", "Genasi born during an eclipse", "Githyanki deserter", "Gnome clockwork theologian", "Hobgoblin legion veteran", "Kalashtar dream fugitive", "Kenku mimic scholar", "Kobold royal engineer",
     "Lizardfolk diplomat", "Living construct with adopted memories", "Minotaur maze architect", "Mountain orc envoy", "Oathbound revenant", "Satyr court entertainer", "Sea elf navigator", "Shadar-kai grave guide", "Skeleton who remembers a previous life", "Tabaxi caravan chronicler", "Tortle wandering magistrate", "Triton abyssal survivor",
-    "Undercity halfling broker", "Vampire spawn seeking redemption", "Warforged battlefield medic", "Weretouched tracker", "Yuan-ti dissident", "Young dragon in humanoid form", "Ghoul from a royal crypt", "Blighted treant speaker", "Spell-scarred commoner", "Sentient spell given human shape", "Planar refugee", "Mutant from a fallen star"
+    "Undercity halfling broker", "Vampire spawn seeking redemption", "Warforged battlefield medic", "Weretouched tracker", "Yuan-ti dissident", "Young dragon in humanoid form", "Ghoul from a royal crypt", "Blighted treant speaker", "Spell-scarred commoner", "Sentient spell given human shape", "Planar refugee", "Mutant from a fallen star",
+    "Secret changeling impersonator", "Werewolf hiding among the faction", "Secret mind flayer wearing a stolen face", "Slaad agent concealed in humanoid form", "Construct passing for a living soldier", "Doppelganger planted as a loyal retainer", "Hag bound to an innocent mortal guise", "Vampire concealed behind a daylight identity", "Rakshasa operating through a human proxy", "Animated armor with a borrowed personality", "Telepathic aberration nested in a mortal body", "Clockwork infiltrator with self-repairing plating"
   ],
   relationships: [
     "Owes their rank to an officer they privately despise", "Secretly protects a defector hiding among the ranks", "Shares a childhood bond with the party's patron", "Believes their sibling betrayed the organization", "Maintains a coded correspondence with a rival faction", "Treats one recruit as the child they lost", "Is under a debt of blood to the faction leader", "Pretends to hate a former lover", "Uses a captive as an unwilling oracle", "Competes bitterly with another commander",
@@ -126,9 +128,9 @@ const defaultCatalogs = {
     "Hears the last sentence spoken by anyone who dies nearby", "Keeps a complete duplicate of the faction's records elsewhere", "Was told to kill the party but not given the real reason", "Does not cast a shadow when making an important lie", "Carries letters written years in the future", "Wears a disguise even around close allies", "Has a map that updates when an important NPC dies", "Can identify a magical school by its smell", "Always offers defeated foes one last strange courtesy", "The faction's symbol once belonged to an unrelated hero",
     "Possesses a minor sentient weapon that dislikes combat", "Records every dream because one always comes true", "Has been dead for several minutes and cannot remember it", "Keeps a monster egg in cold storage", "Has planted false evidence against themselves as insurance", "Can cross a ward that should keep everyone else out", "Uses an old children's game to pass coded instructions", "Carries a royal pardon signed with an impossible date", "Keeps trophies from contracts they refused to complete", "Plans to disappear after fulfilling one unnamed vow",
     "Has seen the faction's eventual ruin in a vision", "Does not bleed normally under moonlight", "Knows which legendary relic in the treasury is fake", "Pays for information using memories stored in crystal", "Is accompanied by a bodyguard no one else can see", "Changes handwriting after each major moral choice", "Keeps a list of names that vanish when touched", "Owns the only reliable map of a shifting dungeon", "Believes the campaign's villain is protecting them from something worse", "Secretly maintains an exit route for every loyal follower",
-    "Has hidden the faction's treasury as a puzzle instead of in a vault", "Hears battle hymns from a war that has not happened yet", "Is building a replacement leader from memory and clay", "Will spare anyone who can answer a personal riddle", "Keeps their heart, voice, or shadow in a separate vessel", "Has convinced a town that the party are the true villains"
-  ],
-  dangers: ["Low", "Moderate", "High", "Severe", "Legendary"]
+    "Has hidden the faction's treasury as a puzzle instead of in a vault", "Hears battle hymns from a war that has not happened yet", "Is building a replacement leader from memory and clay", "Will spare anyone who can answer a personal riddle", "Keeps their heart, voice, or shadow in a separate vessel", "Has convinced a town that the party are the true villains",
+    "Is a changeling who has replaced a respected faction officer", "Transforms into a werewolf when reduced to half health", "Is secretly an illithid controlling nearby memories", "Is a hidden slaad implanting a darker second form", "Is a construct built to imitate grief, loyalty, and fear", "Keeps a second body prepared inside the faction's headquarters", "Can shed its mortal disguise to reveal a true monstrosity", "Its visible body is a decoy for a stronger creature hidden nearby", "Was assembled to awaken a mythic combat form after defeat"
+  ]
 };
 
 const catalogLabels = {
@@ -141,11 +143,10 @@ const catalogLabels = {
   goals: "Goals",
   origins: "Species & origins",
   relationships: "Relationships",
-  notes: "Secrets & notes",
-  dangers: "Danger levels"
+  notes: "Secrets & notes"
 };
 
-const CATALOG_VERSION = 2;
+const CATALOG_VERSION = 3;
 
 const defaultHierarchyTiers = [
   "Leader",
@@ -154,6 +155,13 @@ const defaultHierarchyTiers = [
   "Specialists",
   "Rank and File"
 ];
+
+const factionThreatRanges = {
+  Local: { min: 1, max: 5 },
+  Regional: { min: 5, max: 12 },
+  "Kingdom-wide": { min: 10, max: 20 },
+  "World-ending": { min: 18, max: 30 }
+};
 
 const defaultSettings = {
   gameSystem: "5.5e",
@@ -223,12 +231,26 @@ const defaultStatPresets = [
 ];
 
 const seedData = {
+  worlds: [
+    {
+      id: "world-cinderlands",
+      name: "The Cinderlands",
+      description: "A scarred realm where burned cities, ambitious courts, and secret orders compete for control of the same fragile future.",
+      campaign: {
+        currentDay: 0,
+        dateLabel: "Day 1",
+        calendar: null,
+        events: [],
+        schemes: []
+      }
+    }
+  ],
   organizations: [
     {
       id: "org-ashen",
+      worldId: "world-cinderlands",
       name: "The Ashen Choir",
       description: "A disciplined cult-army that rose from a burned cathedral. Its commanders believe ruin is sacred and use old battle hymns to coordinate their forces.",
-      motto: "From ruin, we rise.",
       threat: "Regional",
       hierarchyTiers: ["Leader", "Inner Circle", "Commanders", "Specialists", "Rank and File"],
       successionMode: "danger",
@@ -237,9 +259,9 @@ const seedData = {
     },
     {
       id: "org-gilded",
+      worldId: "world-cinderlands",
       name: "The Gilded Veil",
       description: "Merchant princes, court spies, and oathbound assassins working to replace unstable monarchies with a rule of perfect order.",
-      motto: "Order wears a golden mask.",
       threat: "Kingdom-wide",
       hierarchyTiers: ["Leader", "Inner Circle", "Commanders", "Specialists", "Rank and File"],
       successionMode: "designated",
@@ -301,6 +323,7 @@ const seedData = {
   catalogs: defaultCatalogs,
   settings: defaultSettings,
   statPresets: defaultStatPresets,
+  selectedWorldId: "world-cinderlands",
   selectedOrganizationId: "org-ashen",
   selectedMemberId: "member-veyra"
 };
@@ -319,9 +342,12 @@ let lastSavedSnapshot = JSON.stringify(data);
 document.title = `${SITE_INFO.name} | The Living Army`;
 
 const elements = {
+  worldSelect: document.querySelector("#world-select"),
+  worldDescription: document.querySelector("#world-description"),
+  worldDialog: document.querySelector("#world-dialog"),
+  worldForm: document.querySelector("#world-form"),
   organizationSelect: document.querySelector("#organization-select"),
   organizationDescription: document.querySelector("#organization-description"),
-  organizationMotto: document.querySelector("#organization-motto"),
   organizationThreat: document.querySelector("#organization-threat"),
   memberDetail: document.querySelector("#member-detail"),
   roster: document.querySelector("#roster"),
@@ -369,7 +395,7 @@ const workspaceSections = {
     tools: [
       ["◷", "Campaign overview", () => mountDialogInWorkspace("campaign-dialog", "campaign")],
       ["▦", "Calendar maker", () => mountDialogInWorkspace("calendar-dialog", "campaign")],
-      ["+", "Add faction event", () => { mountDialogInWorkspace("campaign-dialog", "campaign"); showCampaignEventForm(); }],
+      ["+", "Add world event", () => { mountDialogInWorkspace("campaign-dialog", "campaign"); showCampaignEventForm(); }],
       ["⚑", "Create scheme", () => { mountDialogInWorkspace("campaign-dialog", "campaign"); showSchemeForm(); }],
       ["→", "Advance time", () => openAdvanceDialog()]
     ]
@@ -459,6 +485,67 @@ function openWorkspacePrimary(workspace) {
 }
 
 let mountedWorkspaceDialog = null;
+let tourIndex = 0;
+let tourPreviousFocus = null;
+const tourSteps = [
+  {
+    title: "Welcome to Nemesis Forge",
+    copy: "This quick tour walks through worlds, factions, adversaries, shared campaign time, and the tools that connect them. You can leave at any time and restart from the guide page.",
+    selector: null,
+    prepare: () => {
+      selectWorkspace("roster");
+      openWorkspacePrimary("roster");
+    }
+  },
+  {
+    title: "Choose or create a world",
+    copy: "Worlds are the highest level of organization. Factions, relationships, events, and campaign time stay inside the selected world.",
+    selector: ".world-heading",
+    prepare: () => {
+      selectWorkspace("roster");
+      openWorkspacePrimary("roster");
+    }
+  },
+  {
+    title: "Manage factions inside the world",
+    copy: "Switch factions here or create another one for the current world. Each faction keeps its own hierarchy, succession rules, roster, and consequences.",
+    selector: ".faction-heading",
+    prepare: () => {
+      selectWorkspace("roster");
+      openWorkspacePrimary("roster");
+    }
+  },
+  {
+    title: "Forge the cast",
+    copy: "Generate a single adversary, generate a complete faction, or add members manually. The selected faction controls where new characters are saved.",
+    selector: ".hero-actions"
+  },
+  {
+    title: "Shape the faction hierarchy",
+    copy: "Roster cards are arranged by rank. Drag a card onto a row to change rank, or onto another card to assign a superior. Select a card to inspect its full record.",
+    selector: ".roster-section"
+  },
+  {
+    title: "Connect factions in the same world",
+    copy: "The Relations workspace shows every faction in the current world and allows relationships across faction lines. Characters in other worlds never appear here.",
+    selector: '[data-workspace="relationships"]'
+  },
+  {
+    title: "Share one campaign clock",
+    copy: "Campaign time, calendars, events, and scheme deadlines belong to the world. Advancing the clock affects every faction in that world at once.",
+    selector: '[data-workspace="campaign"]'
+  },
+  {
+    title: "Build mixed-faction encounters",
+    copy: "The encounter builder can combine characters from any faction in the selected world, assess their combined threat, and prepare printable sheets or handouts.",
+    selector: '[data-workspace="encounters"]'
+  },
+  {
+    title: "Back up and customize",
+    copy: "Use Settings to customize the application and export a JSON backup. Your campaign data stays in this browser, so keep a backup before changing devices or clearing storage.",
+    selector: '[data-workspace="settings"]'
+  }
+];
 
 function unmountWorkspaceDialog() {
   if (!mountedWorkspaceDialog) return;
@@ -483,13 +570,13 @@ function mountDialogInWorkspace(dialogId, workspace) {
 
   if (dialogId === "relationship-dialog") renderRelationshipMap();
   if (dialogId === "campaign-dialog") {
-    document.querySelector("#campaign-title").textContent = currentOrganization().name;
+    document.querySelector("#campaign-title").textContent = currentWorld()?.name ?? "World campaign clock";
     document.querySelector("#campaign-event-form").hidden = true;
     document.querySelector("#scheme-form").hidden = true;
-    document.querySelector("#campaign-event-members").innerHTML = membersInOrganization()
-      .map(member => `<option value="${escapeHtml(member.id)}">${escapeHtml(memberDisplayName(member))} · ${escapeHtml(member.role)}</option>`).join("");
-    document.querySelector("#scheme-owner").innerHTML = `<option value="">Unassigned</option>${membersInOrganization()
-      .map(member => `<option value="${escapeHtml(member.id)}">${escapeHtml(memberDisplayName(member))}</option>`).join("")}`;
+    document.querySelector("#campaign-event-members").innerHTML = membersInWorld()
+      .map(member => `<option value="${escapeHtml(member.id)}">${escapeHtml(memberOptionLabel(member))}</option>`).join("");
+    document.querySelector("#scheme-owner").innerHTML = `<option value="">Unassigned</option>${membersInWorld()
+      .map(member => `<option value="${escapeHtml(member.id)}">${escapeHtml(memberOptionLabel(member))}</option>`).join("")}`;
     renderCampaign();
   }
   if (dialogId === "encounter-dialog") {
@@ -582,6 +669,50 @@ function normalizeCalendar(calendar) {
   };
 }
 
+function normalizeCampaign(campaign = {}) {
+  return {
+    calendar: normalizeCalendar(campaign.calendar),
+    currentDay: Math.max(0, Number(campaign.currentDay ?? (Number(campaign.daysElapsed) || 0)) || 0),
+    dateLabel: campaign.dateLabel || "Day 1",
+    events: Array.isArray(campaign.events)
+      ? campaign.events.map(event => ({
+          ...event,
+          day: Math.max(0, Number(event.day ?? Math.max(0, Number(campaign.session) - 1 || 0)) || 0),
+          dateLabel: event.dateLabel || `Day ${Number(event.session) || 1}`,
+          memberIds: Array.isArray(event.memberIds) ? event.memberIds : []
+        }))
+      : [],
+    schemes: Array.isArray(campaign.schemes)
+      ? campaign.schemes.map(scheme => ({
+          ...scheme,
+          startDay: Math.max(0, Number(scheme.startDay ?? Math.max(0, Number(scheme.startSession ?? 1) - 1)) || 0),
+          deadlineDay: Math.max(0, Number(scheme.deadlineDay ?? Math.max(0, Number(scheme.deadlineSession ?? 1) - 1)) || 0),
+          deadlineTriggered: Boolean(scheme.deadlineTriggered)
+        }))
+      : []
+  };
+}
+
+function mergeLegacyCampaigns(organizations, selectedOrganizationId = "") {
+  const selectedCampaign = organizations.find(org => org.id === selectedOrganizationId)?.campaign
+    ?? organizations.find(org => org.campaign)?.campaign
+    ?? {};
+  const merged = normalizeCampaign(selectedCampaign);
+  organizations.forEach(organization => {
+    if (!organization.campaign || organization.campaign === selectedCampaign) return;
+    const legacy = normalizeCampaign(organization.campaign);
+    merged.currentDay = Math.max(merged.currentDay, legacy.currentDay);
+    legacy.events.forEach(event => {
+      if (!merged.events.some(existing => existing.id === event.id)) merged.events.push(event);
+    });
+    legacy.schemes.forEach(scheme => {
+      if (!merged.schemes.some(existing => existing.id === scheme.id)) merged.schemes.push(scheme);
+    });
+  });
+  merged.dateLabel = merged.calendar ? merged.dateLabel : `Day ${merged.currentDay + 1}`;
+  return merged;
+}
+
 function normalizeData(source) {
   const legacyTiers = {
     "member-veyra": "Leader",
@@ -599,13 +730,45 @@ function normalizeData(source) {
     "member-rook": "member-seraphine",
     "member-astra": "member-seraphine"
   };
+  const sourceOrganizations = Array.isArray(source.organizations) ? source.organizations : [];
+  const sourceWorlds = Array.isArray(source.worlds)
+    ? source.worlds.length
+      ? source.worlds
+      : sourceOrganizations.length
+        ? [{
+            id: "world-primary",
+            name: "Primary World",
+            description: "The world restored from an incomplete Nemesis Forge backup.",
+            campaign: mergeLegacyCampaigns(sourceOrganizations, source.selectedOrganizationId)
+          }]
+        : []
+    : [{
+        id: "world-primary",
+        name: "Primary World",
+        description: "The factions migrated from your original Nemesis Forge campaign.",
+        campaign: mergeLegacyCampaigns(sourceOrganizations, source.selectedOrganizationId)
+      }];
+  const migratedWorldId = sourceWorlds[0]?.id ?? null;
   const normalized = {
     ...source,
     catalogVersion: CATALOG_VERSION,
-    organizations: source.organizations.map(organization => ({
-      ...organization,
-      hierarchyTiers: organization.hierarchyTiers?.length ? organization.hierarchyTiers : [...defaultHierarchyTiers]
+    worlds: sourceWorlds.map(world => ({
+      ...world,
+      id: world.id || uid("world"),
+      name: String(world.name || "Unnamed World").trim(),
+      description: String(world.description || "").trim(),
+      campaign: normalizeCampaign(world.campaign)
     })),
+    organizations: sourceOrganizations.map(organization => {
+      const normalizedOrganization = { ...organization };
+      delete normalizedOrganization.motto;
+      delete normalizedOrganization.campaign;
+      return {
+        ...normalizedOrganization,
+        worldId: sourceWorlds.some(world => world.id === organization.worldId) ? organization.worldId : migratedWorldId,
+        hierarchyTiers: organization.hierarchyTiers?.length ? organization.hierarchyTiers : [...defaultHierarchyTiers]
+      };
+    }),
     members: source.members.map(member => {
       const legacyName = normalizeLegacyMember(member);
       return {
@@ -621,7 +784,8 @@ function normalizeData(source) {
         statBlockMode: ["generated", "custom", "upload", "link"].includes(member.statBlockMode) ? member.statBlockMode : "generated",
         statBlockCustom: typeof member.statBlockCustom === "string" ? member.statBlockCustom : "",
         statBlockUrl: typeof member.statBlockUrl === "string" ? member.statBlockUrl : "",
-        statBlockUpload: member.statBlockUpload?.data ? member.statBlockUpload : null
+        statBlockUpload: member.statBlockUpload?.data ? member.statBlockUpload : null,
+        combatForm: ["standard", "transformation", "multistage"].includes(member.combatForm) ? member.combatForm : "standard"
       };
     }),
     catalogs: Object.fromEntries(
@@ -643,28 +807,56 @@ function normalizeData(source) {
     encounters: Array.isArray(organization.encounters) ? organization.encounters.map(encounter => ({
       ...encounter,
       memberIds: Array.isArray(encounter.memberIds) ? encounter.memberIds : []
-    })) : [],
-    campaign: {
-      calendar: normalizeCalendar(organization.campaign?.calendar),
-      currentDay: Number(organization.campaign?.currentDay ?? (Number(organization.campaign?.daysElapsed) || 0)) + 0,
-      dateLabel: organization.campaign?.dateLabel || "Day 1",
-      events: Array.isArray(organization.campaign?.events)
-        ? organization.campaign.events.map(event => ({
-            ...event,
-            day: Number(event.day ?? Math.max(0, Number(organization.campaign?.session) - 1 || 0)),
-            dateLabel: event.dateLabel || `Day ${Number(event.session) || 1}`
-          }))
-        : [],
-      schemes: Array.isArray(organization.campaign?.schemes)
-        ? organization.campaign.schemes.map(scheme => ({
-            ...scheme,
-            startDay: Number(scheme.startDay ?? Math.max(0, Number(scheme.startSession ?? 1) - 1)),
-            deadlineDay: Number(scheme.deadlineDay ?? Math.max(0, Number(scheme.deadlineSession ?? 1) - 1)),
-            deadlineTriggered: Boolean(scheme.deadlineTriggered)
-          }))
-        : []
-    }
+    })) : []
   }));
+  const worldIds = new Set(normalized.worlds.map(world => world.id));
+  normalized.selectedWorldId = worldIds.has(source.selectedWorldId)
+    ? source.selectedWorldId
+    : normalized.organizations.find(org => org.id === source.selectedOrganizationId)?.worldId
+      ?? normalized.worlds[0]?.id
+      ?? null;
+  normalized.selectedOrganizationId = normalized.organizations.some(org =>
+    org.id === source.selectedOrganizationId && org.worldId === normalized.selectedWorldId
+  )
+    ? source.selectedOrganizationId
+    : normalized.organizations.find(org => org.worldId === normalized.selectedWorldId)?.id
+      ?? null;
+  normalized.selectedMemberId = normalized.members.some(member =>
+    member.id === source.selectedMemberId && member.organizationId === normalized.selectedOrganizationId
+  )
+    ? source.selectedMemberId
+    : normalized.members.find(member => member.organizationId === normalized.selectedOrganizationId)?.id
+      ?? null;
+  const organizationById = new Map(normalized.organizations.map(org => [org.id, org]));
+  const memberById = new Map(normalized.members.map(member => [member.id, member]));
+  normalized.members.forEach(member => {
+    const worldId = organizationById.get(member.organizationId)?.worldId;
+    member.links = (member.links ?? []).filter(link =>
+      organizationById.get(memberById.get(link.targetId)?.organizationId)?.worldId === worldId
+    );
+    const superior = memberById.get(member.reportsTo);
+    if (superior?.organizationId !== member.organizationId) member.reportsTo = "";
+  });
+  normalized.worlds.forEach(world => {
+    const membersInThisWorld = new Set(normalized.members
+      .filter(member => organizationById.get(member.organizationId)?.worldId === world.id)
+      .map(member => member.id));
+    world.campaign.events.forEach(event => {
+      event.memberIds = (event.memberIds ?? []).filter(id => membersInThisWorld.has(id));
+    });
+    world.campaign.schemes.forEach(scheme => {
+      if (!membersInThisWorld.has(scheme.ownerId)) scheme.ownerId = "";
+    });
+  });
+  normalized.organizations.forEach(organization => {
+    const membersInThisWorld = new Set(normalized.members
+      .filter(member => organizationById.get(member.organizationId)?.worldId === organization.worldId)
+      .map(member => member.id));
+    organization.encounters.forEach(encounter => {
+      encounter.memberIds = (encounter.memberIds ?? []).filter(id => membersInThisWorld.has(id));
+    });
+  });
+  syncFactionChallengeRatings(normalized);
   return normalized;
 }
 
@@ -818,11 +1010,31 @@ function generatedIdentity(usedNames = new Set()) {
 }
 
 function currentOrganization() {
-  return data.organizations.find(organization => organization.id === data.selectedOrganizationId);
+  return data.organizations.find(organization =>
+    organization.id === data.selectedOrganizationId && organization.worldId === data.selectedWorldId
+  );
+}
+
+function currentWorld() {
+  return data.worlds.find(world => world.id === data.selectedWorldId);
+}
+
+function organizationsInWorld() {
+  return data.organizations.filter(organization => organization.worldId === data.selectedWorldId);
 }
 
 function membersInOrganization() {
   return data.members.filter(member => member.organizationId === data.selectedOrganizationId);
+}
+
+function membersInWorld() {
+  const organizationIds = new Set(organizationsInWorld().map(organization => organization.id));
+  return data.members.filter(member => organizationIds.has(member.organizationId));
+}
+
+function memberOptionLabel(member) {
+  const organization = data.organizations.find(item => item.id === member.organizationId);
+  return `${memberDisplayName(member)} · ${organization?.name ?? "Unknown faction"} · ${member.role}`;
 }
 
 function selectedMember() {
@@ -831,6 +1043,54 @@ function selectedMember() {
 
 function hierarchyTiers() {
   return currentOrganization()?.hierarchyTiers ?? defaultHierarchyTiers;
+}
+
+function factionThreatRange(organization = currentOrganization()) {
+  return factionThreatRanges[organization?.threat] ?? factionThreatRanges.Regional;
+}
+
+function challengeRatingForTier(organization, tier, memberId = "") {
+  const tiers = organization?.hierarchyTiers?.length ? organization.hierarchyTiers : defaultHierarchyTiers;
+  const tierIndex = Math.max(0, tiers.indexOf(tier));
+  const lastTierIndex = tiers.length - 1;
+  const { min, max } = factionThreatRange(organization);
+  if (!lastTierIndex || tierIndex === 0) return max;
+  if (tierIndex === lastTierIndex) return min;
+
+  const step = (max - min) / lastTierIndex;
+  const anchor = index => Math.round(max - index * step);
+  const tierCr = anchor(tierIndex);
+  const lowerBound = anchor(tierIndex + 1) + 1;
+  const upperBound = anchor(tierIndex - 1) - 1;
+  const identityHash = [...String(memberId)].reduce((total, character) => total + character.charCodeAt(0), 0);
+  const variation = identityHash % 3 - 1;
+  return Math.max(min, Math.min(upperBound, Math.max(lowerBound, tierCr + variation)));
+}
+
+function syncMemberChallengeRating(member, organization = currentOrganization()) {
+  if (!member || !organization) return;
+  member.level = challengeRatingForTier(organization, member.tier, member.id);
+  member.danger = dangerForChallengeRating(member.level);
+}
+
+function dangerForChallengeRating(cr) {
+  if (cr <= 3) return "Low";
+  if (cr <= 6) return "Moderate";
+  if (cr <= 10) return "High";
+  if (cr <= 16) return "Severe";
+  return "Legendary";
+}
+
+function syncFactionChallengeRatings(source = data) {
+  const organizationsById = new Map(source.organizations.map(organization => [organization.id, organization]));
+  source.members.forEach(member => {
+    syncMemberChallengeRating(member, organizationsById.get(member.organizationId));
+  });
+}
+
+function challengeRangeLabel(organization = currentOrganization()) {
+  const { min, max } = factionThreatRange(organization);
+  return `CR ${min}–${max}`;
 }
 
 function catalogs() {
@@ -852,19 +1112,21 @@ function statusClass(status) {
 
 function render() {
   ensureSelection();
+  renderWorld();
   renderOrganization();
-  renderOverview();
   renderFilters();
   renderRoster();
   renderSelectedMember();
-  renderEncounterGuidance();
   renderConsequenceCount();
   applyDisplaySettings();
 }
 
 function ensureSelection() {
-  if (!data.organizations.some(org => org.id === data.selectedOrganizationId)) {
-    data.selectedOrganizationId = data.organizations[0]?.id ?? null;
+  if (!data.worlds.some(world => world.id === data.selectedWorldId)) {
+    data.selectedWorldId = data.worlds[0]?.id ?? null;
+  }
+  if (!data.organizations.some(org => org.id === data.selectedOrganizationId && org.worldId === data.selectedWorldId)) {
+    data.selectedOrganizationId = organizationsInWorld()[0]?.id ?? null;
   }
   const organizationMembers = membersInOrganization();
   if (!organizationMembers.some(member => member.id === data.selectedMemberId)) {
@@ -872,8 +1134,20 @@ function ensureSelection() {
   }
 }
 
+function renderWorld() {
+  elements.worldSelect.innerHTML = data.worlds
+    .map(world => `<option value="${escapeHtml(world.id)}">${escapeHtml(world.name)}</option>`)
+    .join("");
+  elements.worldSelect.value = data.selectedWorldId ?? "";
+  const world = currentWorld();
+  elements.worldDescription.textContent = world?.description || "Create a world to organize factions, shared events, and time.";
+  document.querySelector("#edit-world").disabled = !world;
+  document.querySelector("#delete-world").disabled = !world;
+  document.querySelector("#add-organization").disabled = !world;
+}
+
 function renderOrganization() {
-  elements.organizationSelect.innerHTML = data.organizations
+  elements.organizationSelect.innerHTML = organizationsInWorld()
     .map(org => `<option value="${escapeHtml(org.id)}">${escapeHtml(org.name)}</option>`)
     .join("");
   elements.organizationSelect.value = data.selectedOrganizationId ?? "";
@@ -881,45 +1155,12 @@ function renderOrganization() {
   const organization = currentOrganization();
   const disabled = !organization;
   elements.organizationDescription.textContent = organization?.description ?? "Create an organization to begin forging your army.";
-  elements.organizationMotto.textContent = organization?.motto ? `“${organization.motto}”` : "No motto recorded";
-  elements.organizationThreat.textContent = organization ? `${organization.threat} threat` : "No faction selected";
+  elements.organizationThreat.textContent = organization ? `${organization.threat} threat · ${challengeRangeLabel(organization)}` : "No faction selected";
   document.querySelector("#edit-organization").disabled = disabled;
   document.querySelector("#delete-organization").disabled = disabled;
   document.querySelector("#generate-member").disabled = disabled;
   document.querySelector("#add-member").disabled = disabled;
-}
-
-function renderOverview() {
-  const members = membersInOrganization();
-  const defeated = members.filter(member => member.status === "Defeated").length;
-  const active = members.filter(member => member.status === "Active").length;
-  const dangerValues = { Low: 1, Moderate: 2, High: 3, Severe: 4, Legendary: 5 };
-  const average = members.length
-    ? members.reduce((total, member) => total + (dangerValues[member.danger] ?? 2), 0) / members.length
-    : 0;
-  const dangerNames = ["None", "Low", "Moderate", "High", "Severe", "Legendary"];
-
-  document.querySelector("#total-count").textContent = members.length;
-  document.querySelector("#active-count").textContent = active;
-  document.querySelector("#defeated-count").textContent = defeated;
-  document.querySelector("#average-danger").textContent = dangerNames[Math.round(average)];
-  document.querySelector("#threat-meter").style.width = `${average * 20}%`;
-}
-
-function renderEncounterGuidance() {
-  let guidance = document.querySelector("#encounter-guidance");
-  if (!guidance) {
-    guidance = document.createElement("p");
-    guidance.id = "encounter-guidance";
-    guidance.className = "encounter-guidance";
-    document.querySelector(".threat-block").append(guidance);
-  }
-  const active = membersInOrganization().filter(member => member.status === "Active");
-  const totalCr = active.reduce((sum, member) => sum + dangerToLevel(member), 0);
-  const budget = data.settings.partyLevel * data.settings.partySize;
-  const ratio = budget ? totalCr / budget : 0;
-  const difficulty = ratio < 0.65 ? "Skirmish" : ratio < 1.15 ? "Standard threat" : ratio < 1.65 ? "Hard encounter" : "Deadly force";
-  guidance.textContent = `${difficulty} · ${active.length} active · ${data.settings.partySize} players at level ${data.settings.partyLevel}`;
+  document.querySelector("#generate-faction").disabled = !currentWorld();
 }
 
 function renderFilters() {
@@ -945,6 +1186,18 @@ function renderFilters() {
 }
 
 function renderRoster() {
+  if (!currentOrganization()) {
+    elements.roster.innerHTML = "";
+    elements.resultsCount.textContent = "0 members";
+    elements.emptyState.hidden = false;
+    elements.emptyState.querySelector("h3").textContent = currentWorld() ? "No faction in this world yet" : "Create a world to begin";
+    elements.emptyState.querySelector("p").textContent = currentWorld()
+      ? "Create the first faction for this world before adding adversaries."
+      : "Worlds keep their factions, relationships, and campaign clocks separate.";
+    return;
+  }
+  elements.emptyState.querySelector("h3").textContent = "No adversaries found";
+  elements.emptyState.querySelector("p").textContent = "Try changing your filters or forge a new member.";
   const searchText = elements.search.value.trim().toLowerCase();
   const role = elements.roleFilter.value;
   const status = elements.statusFilter.value;
@@ -981,7 +1234,7 @@ function renderRoster() {
           : `<span class="card-monogram" aria-hidden="true">${escapeHtml(memberDisplayName(member).split(" ").filter(word => !/^(the|of)$/i.test(word)).map(word => word[0]).slice(0, 2).join(""))}</span>`}
       </div>
       <h3>${escapeHtml(memberDisplayName(member))}</h3>
-      <p class="member-card-role">${escapeHtml(member.role)} · ${escapeHtml(member.danger)}</p>
+      <p class="member-card-role">${escapeHtml(member.role)} · ${escapeHtml(member.danger)} · CR ${dangerToLevel(member)}</p>
       ${member.reportsTo && byId.has(member.reportsTo) ? `<p class="member-report">Reports to ${escapeHtml(memberDisplayName(byId.get(member.reportsTo)))}</p>` : ""}
       <p class="member-card-detail">${escapeHtml(member.strengths || "No strengths recorded")}</p>
       <span class="relationship-arrow">${member.id === selectedMember()?.reportsTo ? "↑ Superior" : "↓ Reports here"}</span>
@@ -999,11 +1252,17 @@ function renderRoster() {
 function renderSelectedMember() {
   const member = selectedMember();
   if (!member) {
+    const hasFaction = Boolean(currentOrganization());
+    const actionLabel = hasFaction ? "Add your first member" : currentWorld() ? "Create your first faction" : "Create your first world";
     elements.memberDetail.innerHTML = `
       <p class="eyebrow">Selected member</p>
       <h2>No member selected</h2>
-      <p>Generate an adversary or add a member to build out this organization's roster.</p>
-      <button class="button button-gold" type="button" data-empty-add>Add your first member</button>
+      <p>${hasFaction
+        ? "Generate an adversary or add a member to build out this faction's roster."
+        : currentWorld()
+          ? "Create a faction in this world, then generate or add its first member."
+          : "Create a world before adding factions and their members."}</p>
+      <button class="button button-gold" type="button" data-empty-add>${actionLabel}</button>
     `;
     return;
   }
@@ -1012,6 +1271,7 @@ function renderSelectedMember() {
   const fields = [
     ["Strengths", member.strengths],
     ["Weaknesses", member.weaknesses],
+    ["Boss form", member.combatForm === "transformation" ? "Hidden transformation" : member.combatForm === "multistage" ? `${combatStagesFor(member).length}-stage boss fight` : "Standard encounter"],
     ["Fears", member.fears],
     ["Goals", member.goals],
     ["Relationships", member.relationships],
@@ -1025,7 +1285,7 @@ function renderSelectedMember() {
         <div>
           <p class="eyebrow">Selected member</p>
           <h2>${escapeHtml(memberDisplayName(member))}</h2>
-          <p class="role-line">${escapeHtml(member.role)} · ${escapeHtml(member.danger)} danger <span class="encounter-rating">${encounterLabel(member)}</span></p>
+          <p class="role-line">${escapeHtml(member.role)} · ${escapeHtml(member.danger)} danger · CR ${dangerToLevel(member)} <span class="encounter-rating">${encounterLabel(member)}</span></p>
         </div>
       </div>
       <span class="status-badge ${statusClass(member.status)}">${escapeHtml(member.status)}</span>
@@ -1038,7 +1298,7 @@ function renderSelectedMember() {
     <div class="detail-actions">
       <button class="button button-secondary" type="button" data-edit-member="${escapeHtml(member.id)}" aria-label="Edit ${escapeHtml(memberDisplayName(member))}">Edit</button>
       <button class="button button-secondary" type="button" data-statblock-member="${escapeHtml(member.id)}">Stat block</button>
-      <button class="button button-secondary" type="button" data-timeline-member="${escapeHtml(member.id)}" aria-label="Open ${escapeHtml(memberDisplayName(member))} timeline">History</button>
+      <button class="button button-secondary" type="button" data-timeline-member="${escapeHtml(member.id)}">History</button>
       <button class="button button-secondary" type="button" data-relations-member="${escapeHtml(member.id)}">Relationships <span class="button-count">${member.links?.length ?? 0}</span></button>
       <button class="button danger-button" type="button" data-delete-member="${escapeHtml(member.id)}">Delete</button>
     </div>
@@ -1058,7 +1318,7 @@ function generateMember() {
   const superiorPool = directSuperiors.length && (Math.random() > 0.12 || !exceptionSuperiors.length)
     ? directSuperiors
     : exceptionSuperiors.length ? exceptionSuperiors : directSuperiors;
-  const danger = pick(catalogs().dangers);
+  const danger = "Moderate";
 
   const role = pick(catalogs().roles);
   const member = {
@@ -1071,7 +1331,7 @@ function generateMember() {
     status: "Active",
     danger,
     origin: pick(catalogs().origins),
-    level: dangerToLevel({ danger }),
+    level: null,
     strengths: pickDistinct(catalogs().strengths, featureFields.strengths ? 3 : 2, featureFields.strengths).join(", "),
     weaknesses: pickDistinct(catalogs().weaknesses, featureFields.weaknesses ? 3 : 2, featureFields.weaknesses).join(", "),
     fears: pick(catalogs().fears),
@@ -1080,9 +1340,11 @@ function generateMember() {
     notes: [featureFields.notes, pick(catalogs().notes)].filter(Boolean).join(". "),
     events: [],
     links: [],
+    statBlockMode: "generated",
     presetId: inferPreset({ role, tier }).id
   };
-
+  syncMemberChallengeRating(member);
+  member.combatForm = generatedCombatForm(member);
   data.members.push(member);
   const relationshipTarget = pick(membersInOrganization().filter(item => item.id !== member.id));
   if (relationshipTarget) createReciprocalRelationship(member, relationshipTarget);
@@ -1096,6 +1358,16 @@ function generateMember() {
     console.warn("Could not load sidebar preference:", error);
   }
   render();
+}
+
+function generatedCombatForm(member) {
+  const cr = dangerToLevel(member);
+  const hiddenNature = Boolean(secretNatureTraits(member.origin));
+  if (cr >= 18 && Math.random() < 0.2) return "multistage";
+  if (cr >= 10 && hiddenNature && Math.random() < 0.35) return "transformation";
+  if (cr >= 14 && Math.random() < 0.12) return "multistage";
+  if (hiddenNature && Math.random() < 0.18) return "transformation";
+  return "standard";
 }
 
 function openMemberDialog(member = null) {
@@ -1121,7 +1393,11 @@ function openMemberDialog(member = null) {
       if (field && field.type !== "hidden") field.value = value ?? "";
     });
   }
+  const challengeRatingInput = document.querySelector("#member-level");
+  challengeRatingInput.value = challengeRatingForTier(currentOrganization(), tierSelect.value, member?.id ?? "");
+  challengeRatingInput.readOnly = true;
   document.querySelector("#member-statBlockMode").value = member?.statBlockMode || "generated";
+  document.querySelector("#member-combatForm").value = member?.combatForm || "standard";
   updateStatBlockFields();
   updateMemberIdentityPreview();
   elements.memberDialog.showModal();
@@ -1134,14 +1410,69 @@ function updateMemberIdentityPreview() {
   document.querySelector("#member-display-preview").textContent = memberDisplayName({ name, title }) || "Choose a name and title";
 }
 
+function openWorldDialog(world = null) {
+  elements.worldForm.reset();
+  document.querySelector("#world-id").value = world?.id ?? "";
+  document.querySelector("#world-dialog-title").textContent = world ? "Edit world" : "New world";
+  document.querySelector("#world-name").value = world?.name ?? "";
+  document.querySelector("#world-description-input").value = world?.description ?? "";
+  elements.worldDialog.showModal();
+  document.querySelector("#world-name").focus();
+}
+
+function saveWorld(event) {
+  event.preventDefault();
+  const id = document.querySelector("#world-id").value;
+  const existing = data.worlds.find(world => world.id === id);
+  const world = {
+    id: id || uid("world"),
+    name: document.querySelector("#world-name").value.trim(),
+    description: document.querySelector("#world-description-input").value.trim(),
+    campaign: existing?.campaign ?? normalizeCampaign()
+  };
+  if (existing) data.worlds[data.worlds.indexOf(existing)] = world;
+  else data.worlds.push(world);
+  data.selectedWorldId = world.id;
+  if (existing) {
+    if (!organizationsInWorld().length) {
+      data.selectedOrganizationId = null;
+      data.selectedMemberId = null;
+    }
+  } else {
+    data.selectedOrganizationId = null;
+    data.selectedMemberId = null;
+  }
+  elements.worldDialog.close();
+  saveData(existing ? "World updated." : `${world.name} created.`);
+  render();
+}
+
+function deleteWorld() {
+  const world = currentWorld();
+  if (!world || !window.confirm(`Delete ${world.name}, every faction in it, and all of their members? This cannot be undone.`)) return;
+  const organizationIds = new Set(organizationsInWorld().map(organization => organization.id));
+  data.members = data.members.filter(member => !organizationIds.has(member.organizationId));
+  data.organizations = data.organizations.filter(organization => !organizationIds.has(organization.id));
+  data.worlds = data.worlds.filter(item => item.id !== world.id);
+  data.selectedWorldId = data.worlds[0]?.id ?? null;
+  data.selectedOrganizationId = organizationsInWorld()[0]?.id ?? null;
+  data.selectedMemberId = membersInOrganization()[0]?.id ?? null;
+  clearFilters();
+  saveData(`${world.name} deleted.`);
+  render();
+}
+
 function openOrganizationDialog(organization = null) {
+  if (!currentWorld()) {
+    showToast("Create a world before adding a faction.");
+    return;
+  }
   elements.organizationForm.reset();
   document.querySelector("#organization-id").value = organization?.id ?? "";
   document.querySelector("#organization-dialog-title").textContent = organization ? "Edit organization" : "New organization";
   if (organization) {
     document.querySelector("#organization-name").value = organization.name;
     document.querySelector("#organization-description-input").value = organization.description;
-    document.querySelector("#organization-motto-input").value = organization.motto;
     document.querySelector("#organization-threat-input").value = organization.threat;
     document.querySelector("#organization-tiers-input").value = hierarchyTiers().join("\n");
     document.querySelector("#organization-succession-mode").value = organization.successionMode || "none";
@@ -1182,11 +1513,10 @@ function saveMember(event) {
     titleFeature: formData.get("titleFeature").trim(),
     role: formData.get("role").trim(),
     status: formData.get("status"),
-    danger: formData.get("danger"),
     tier: formData.get("tier"),
     reportsTo: formData.get("reportsTo"),
     origin: formData.get("origin").trim(),
-    level: Number(formData.get("level")) || null,
+    level: null,
     portrait: pendingPortrait,
     strengths: formData.get("strengths").trim(),
     weaknesses: formData.get("weaknesses").trim(),
@@ -1195,6 +1525,7 @@ function saveMember(event) {
     relationships: formData.get("relationships").trim(),
     notes: formData.get("notes").trim(),
     presetId: formData.get("presetId") || inferPreset({ role: formData.get("role"), tier: formData.get("tier") }).id,
+    combatForm: formData.get("combatForm") || "standard",
     statBlockMode: formData.get("statBlockMode") || "generated",
     statBlockCustom: formData.get("statBlockCustom").trim(),
     statBlockUrl: formData.get("statBlockUrl").trim(),
@@ -1202,6 +1533,7 @@ function saveMember(event) {
     events: data.members.find(item => item.id === id)?.events ?? [],
     links: data.members.find(item => item.id === id)?.links ?? []
   };
+  syncMemberChallengeRating(member);
 
   const previousMember = data.members.find(item => item.id === id);
   const index = data.members.findIndex(item => item.id === id);
@@ -1221,7 +1553,7 @@ function addCampaignEvent(member, title, type, notes) {
   member.events ??= [];
   member.events.push({
     id: uid("event"),
-    date: currentOrganization()?.campaign?.dateLabel || new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }),
+    date: campaign()?.dateLabel || new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }),
     title,
     type,
     notes
@@ -1229,7 +1561,8 @@ function addCampaignEvent(member, title, type, notes) {
 }
 
 function addConsequence(title, detail, severity = "moderate", relatedMemberIds = []) {
-  const organization = currentOrganization();
+  const relatedMember = data.members.find(member => relatedMemberIds.includes(member.id));
+  const organization = data.organizations.find(item => item.id === relatedMember?.organizationId) ?? currentOrganization();
   if (!organization) return;
   organization.consequences ??= [];
   organization.consequences.unshift({
@@ -1253,6 +1586,9 @@ function randomPastDate() {
 
 function createReciprocalRelationship(source, target, overrides = {}) {
   if (!source || !target || source.id === target.id) return null;
+  const sourceWorldId = data.organizations.find(item => item.id === source.organizationId)?.worldId;
+  const targetWorldId = data.organizations.find(item => item.id === target.organizationId)?.worldId;
+  if (!sourceWorldId || sourceWorldId !== targetWorldId) return null;
   const relationship = {
     id: uid("relationship"),
     targetId: target.id,
@@ -1366,6 +1702,7 @@ function processStatusChange(member, previousStatus) {
   successor.tier = organization.hierarchyTiers[0];
   successor.reportsTo = "";
   allDirectReports.filter(item => item.id !== successor.id).forEach(item => { item.reportsTo = successor.id; });
+  syncMemberChallengeRating(successor, organization);
   organization.successorId = successor.id;
   addCampaignEvent(successor, `Succeeded ${memberDisplayName(member)}`, "Promotion", `Promoted from ${successorOldTier} to ${organization.hierarchyTiers[0]} after ${memberDisplayName(member)} was ${lossVerb}.`);
   addCampaignEvent(member, `${memberDisplayName(successor)} assumed command`, "Faction change", `Automatic succession promoted ${memberDisplayName(successor)} to ${organization.hierarchyTiers[0]}.`);
@@ -1393,22 +1730,15 @@ function saveOrganization(event) {
   document.querySelector("#organization-tiers-input").setCustomValidity("");
   const organization = {
     id: id || uid("organization"),
+    worldId: currentWorld().id,
     name: document.querySelector("#organization-name").value.trim(),
     description: document.querySelector("#organization-description-input").value.trim(),
-    motto: document.querySelector("#organization-motto-input").value.trim(),
     threat: document.querySelector("#organization-threat-input").value,
     hierarchyTiers: uniqueTiers,
     successionMode: document.querySelector("#organization-succession-mode").value,
     successorId: document.querySelector("#organization-successor").value,
     consequences: data.organizations.find(item => item.id === id)?.consequences ?? [],
-    encounters: data.organizations.find(item => item.id === id)?.encounters ?? [],
-    campaign: data.organizations.find(item => item.id === id)?.campaign ?? {
-      currentDay: 0,
-      dateLabel: "Day 1",
-      calendar: null,
-      events: [],
-      schemes: []
-    }
+    encounters: data.organizations.find(item => item.id === id)?.encounters ?? []
   };
 
   const index = data.organizations.findIndex(item => item.id === id);
@@ -1430,6 +1760,9 @@ function saveOrganization(event) {
     data.organizations[index] = organization;
   }
   else data.organizations.push(organization);
+  data.members
+    .filter(member => member.organizationId === organization.id)
+    .forEach(member => syncMemberChallengeRating(member, organization));
   data.selectedOrganizationId = organization.id;
   data.selectedMemberId = data.members.find(member => member.organizationId === organization.id)?.id ?? null;
   clearFilters();
@@ -1448,6 +1781,15 @@ function deleteMember(memberId) {
   if (currentOrganization()?.successorId === memberId) {
     currentOrganization().successorId = "";
   }
+  currentWorld()?.campaign.events.forEach(event => {
+    event.memberIds = (event.memberIds ?? []).filter(id => id !== memberId);
+  });
+  currentWorld()?.campaign.schemes.forEach(scheme => {
+    if (scheme.ownerId === memberId) scheme.ownerId = "";
+  });
+  organizationsInWorld().forEach(faction => faction.encounters?.forEach(encounter => {
+    encounter.memberIds = (encounter.memberIds ?? []).filter(id => id !== memberId);
+  }));
   data.members = data.members.filter(item => item.id !== memberId);
   data.selectedMemberId = membersInOrganization()[0]?.id ?? null;
   saveData(`${memberDisplayName(member)} removed from the roster.`);
@@ -1457,9 +1799,22 @@ function deleteMember(memberId) {
 function deleteOrganization() {
   const organization = currentOrganization();
   if (!organization || !window.confirm(`Delete ${organization.name} and all of its members? This cannot be undone.`)) return;
+  const deletedMemberIds = new Set(data.members.filter(member => member.organizationId === organization.id).map(member => member.id));
+  data.members.forEach(member => {
+    member.links = (member.links ?? []).filter(link => !deletedMemberIds.has(link.targetId));
+  });
   data.members = data.members.filter(member => member.organizationId !== organization.id);
+  organizationsInWorld().forEach(faction => faction.encounters?.forEach(encounter => {
+    encounter.memberIds = (encounter.memberIds ?? []).filter(id => !deletedMemberIds.has(id));
+  }));
+  currentWorld()?.campaign.events.forEach(event => {
+    event.memberIds = (event.memberIds ?? []).filter(id => !deletedMemberIds.has(id));
+  });
+  currentWorld()?.campaign.schemes.forEach(scheme => {
+    if (deletedMemberIds.has(scheme.ownerId)) scheme.ownerId = "";
+  });
   data.organizations = data.organizations.filter(item => item.id !== organization.id);
-  data.selectedOrganizationId = data.organizations[0]?.id ?? null;
+  data.selectedOrganizationId = organizationsInWorld()[0]?.id ?? null;
   data.selectedMemberId = membersInOrganization()[0]?.id ?? null;
   clearFilters();
   saveData(`${organization.name} deleted.`);
@@ -1473,6 +1828,7 @@ function clearFilters() {
 }
 
 function saveTierChanges(message) {
+  syncFactionChallengeRatings();
   saveData(message);
   render();
 }
@@ -1601,6 +1957,7 @@ function moveMemberToTier(memberId, tier) {
   const member = data.members.find(item => item.id === memberId);
   if (!member || member.organizationId !== data.selectedOrganizationId || !hierarchyTiers().includes(tier)) return;
   member.tier = tier;
+  syncMemberChallengeRating(member);
   data.selectedMemberId = member.id;
   saveData(`${memberDisplayName(member)} moved to ${tier}.`);
   renderRoster();
@@ -1863,21 +2220,17 @@ function generateFaction(event) {
     || `${pick(["Ashen", "Gilded", "Obsidian", "Crimson", "Silent", "Hollow", "Iron"])} ${pick(["Conclave", "Choir", "Legion", "Veil", "Covenant", "Court", "Hand"])}`;
   const organization = {
     id: uid("organization"),
+    worldId: currentWorld().id,
     name: generatedName,
     description: `${generatedName} is a ${pick(["disciplined", "secretive", "fanatical", "mercenary", "ancient"])} organization pursuing ${pick(["regional control", "an old prophecy", "revenge against a fallen dynasty", "the recovery of a forbidden relic", "the destruction of its rivals"])}.`,
-    motto: pick(["None may break the chain.", "From shadow, dominion.", "The ending serves us.", "What is owed will be taken.", "Order is worth any price."]),
     threat: document.querySelector("#faction-generator-threat").value,
     hierarchyTiers: tiers,
     successionMode: "danger",
     successorId: "",
     consequences: [],
-    encounters: [],
-    campaign: { currentDay: 0, dateLabel: "Day 1", calendar: null, events: [], schemes: [] }
+    encounters: []
   };
   const style = document.querySelector("#faction-generator-style").value;
-  const baseDanger = document.querySelector("#faction-generator-danger").value;
-  const dangerOrder = ["Low", "Moderate", "High", "Severe", "Legendary"];
-  const baseDangerIndex = dangerOrder.indexOf(baseDanger);
   const newMembers = [];
   const usedNames = new Set();
   const leaderCount = style === "triumvirate"
@@ -1899,7 +2252,7 @@ function generateFaction(event) {
     const identity = generatedIdentity(usedNames);
     const featureFields = titleFeatureFields(identity);
     const role = pick(catalogs().roles);
-    const danger = dangerOrder[Math.max(0, Math.min(4, baseDangerIndex - Math.floor(tierIndex / 2)))];
+    const danger = "Moderate";
     const member = {
       id: uid("member"),
       organizationId: organization.id,
@@ -1910,7 +2263,7 @@ function generateFaction(event) {
       status: "Active",
       danger,
       origin: pick(catalogs().origins),
-      level: dangerToLevel({ danger }),
+      level: null,
       strengths: pickDistinct(catalogs().strengths, featureFields.strengths ? 3 : 2, featureFields.strengths).join(", "),
       weaknesses: pickDistinct(catalogs().weaknesses, featureFields.weaknesses ? 3 : 2, featureFields.weaknesses).join(", "),
       fears: pick(catalogs().fears),
@@ -1919,8 +2272,12 @@ function generateFaction(event) {
       notes: [featureFields.notes, pick(catalogs().notes)].filter(Boolean).join(". "),
       events: [],
       links: [],
+      combatForm: "standard",
+      statBlockMode: "generated",
       presetId: inferPreset({ role, tier }).id
     };
+    syncMemberChallengeRating(member, organization);
+    member.combatForm = generatedCombatForm(member);
     newMembers.push(member);
   }
 
@@ -2042,25 +2399,90 @@ function encounterLabel(member) {
   return ratio < 0.2 ? "Easy solo" : ratio < 0.38 ? "Standard solo" : ratio < 0.7 ? "Hard solo" : "Boss-level solo";
 }
 
-function statBlockFor(member) {
+function secretNatureTraits(origin = "") {
+  const text = String(origin).toLowerCase();
+  if (/changeling|doppelganger/.test(text)) return ["Shapechanger", "The creature can use a bonus action to assume the appearance of a Small or Medium humanoid it has seen. Its statistics do not change."];
+  if (/werewolf|weretouched/.test(text)) return ["Hidden Lycanthrope", "While transformed, the creature has advantage on Wisdom (Perception) checks relying on smell and its weapon attacks deal an extra 1d8 damage. Silvered weapons suppress this bonus until the start of its next turn."];
+  if (/mind flayer|illithid|aberration/.test(text)) return ["Psionic Masquerade", "The creature can telepathically probe creatures within 30 feet and has advantage on checks made to maintain its stolen identity. It resists psychic damage."];
+  if (/slaad/.test(text)) return ["Unstable Metamorph", "When first reduced below half its hit points, the creature ends one charm or restraint affecting it and its next attack deals an extra 1d10 necrotic damage."];
+  if (/construct|warforged|clockwork|animated armor/.test(text)) return ["Constructed Body", "The creature does not need air, food, drink, or sleep. It has advantage on saving throws against poison and is immune to the poisoned condition."];
+  if (/hag/.test(text)) return ["Borrowed Face", "The creature can disguise its true nature. A creature can see through the disguise by succeeding on a DC {dc} Wisdom (Insight) check, without interrupting the illusion."];
+  if (/rakshasa|fiend|tiefling/.test(text)) return ["Veiled Fiend", "The creature has resistance to fire and advantage on saving throws against spells cast by creatures that do not know its true nature."];
+  return null;
+}
+
+function generatedAbilityScores(member, preset, cr) {
+  const primaryGrowth = Math.min(14, Math.floor(cr * 0.55) + 4);
+  const secondaryGrowth = Math.min(10, Math.floor(cr * 0.35) + 3);
+  const profiles = {
+    brute: { STR: 14, CON: 13, DEX: 10, WIS: 10, INT: 7, CHA: 8 },
+    skirmisher: { DEX: 14, CON: 11, WIS: 11, CHA: 10, STR: 8, INT: 9 },
+    spellcaster: { INT: 14, WIS: 12, CON: 11, DEX: 10, CHA: 10, STR: 7 },
+    commander: { CHA: 14, CON: 12, STR: 11, WIS: 11, INT: 10, DEX: 10 },
+    mastermind: { INT: 14, CHA: 12, WIS: 12, DEX: 10, CON: 10, STR: 7 }
+  };
+  const profileName = String(preset.name).toLowerCase();
+  const defaultProfile = { STR: 8, DEX: 9, CON: 12, INT: 9, WIS: 11, CHA: 9 };
+  defaultProfile[preset.primary] = 14;
+  const scores = { ...(profiles[profileName] ?? defaultProfile) };
+  scores[preset.primary] = (scores[preset.primary] ?? 14) + primaryGrowth;
+  const secondary = Object.entries(scores)
+    .filter(([ability]) => ability !== preset.primary)
+    .sort((left, right) => right[1] - left[1])
+    .slice(0, 2)
+    .map(([ability]) => ability);
+  secondary.forEach(ability => {
+    scores[ability] += Math.max(1, secondaryGrowth - 2);
+  });
+  Object.keys(scores).forEach(ability => {
+    const dumpStat = scores[ability] <= 9;
+    scores[ability] += dumpStat ? Math.floor(cr / 14) : Math.floor(cr / 18);
+    scores[ability] = Math.max(6, Math.min(30, scores[ability]));
+  });
+  if (/leader|captain|emissary|lieutenant|pretender/i.test(`${member.role} ${member.tier}`)) {
+    scores.CHA = Math.min(30, scores.CHA + 2);
+  }
+  return scores;
+}
+
+function generatedArmorClass(member, preset, scores, cr) {
+  const descriptiveText = [
+    member.origin,
+    member.role,
+    member.strengths,
+    member.weaknesses,
+    member.titleFeature
+  ].join(" ").toLowerCase();
+  const dexterity = modifier(scores.DEX);
+  const power = modifier(scores[preset.primary]);
+  let baseAc;
+  if (preset.armor === "heavy") baseAc = 12 + Number(preset.armorBonus);
+  else if (preset.armor === "medium") baseAc = 11 + Math.min(2, dexterity) + Number(preset.armorBonus);
+  else if (preset.armor === "arcane") baseAc = 10 + Math.max(dexterity, Math.min(7, power)) + Number(preset.armorBonus);
+  else baseAc = 10 + dexterity + Number(preset.armorBonus);
+
+  let defenseBonus = Math.min(4, Math.floor(cr / 7));
+  if (/masterwork armor|bone-white armor|plate|shield|hardened|bark|defensive ward|ward woven/.test(descriptiveText)) defenseBonus += 2;
+  if (/construct|warforged|clockwork|animated armor|ironroot/.test(descriptiveText)) defenseBonus += 1;
+  if (/naked|unarmored|fragile|slow|exposed|injury|cumbersome/.test(descriptiveText) && preset.armor !== "arcane") defenseBonus -= 1;
+  return {
+    value: Math.max(11, Math.min(26, baseAc + defenseBonus)),
+    defenseBonus
+  };
+}
+
+function statBlockFor(member, stage = null) {
   const cr = dangerToLevel(member);
   const preset = data.statPresets.find(item => item.id === member.presetId) ?? inferPreset(member);
   const magicRole = preset.primary === "INT" || /mage|warlock|mage|cult|hierophant|oracle/i.test(member.role);
   const agileRole = preset.primary === "DEX";
   const tankRole = preset.primary === "STR" || preset.armor === "heavy";
-  const scores = {
-    STR: 10, DEX: 10, CON: 12, INT: 10, WIS: 11, CHA: 10
-  };
-  scores[preset.primary] = 16 + Math.min(7, Math.floor(cr / 3));
-  scores.CON += Math.min(5, Math.floor(cr / 4)) + (tankRole ? 2 : 0);
-  scores.WIS += Math.min(3, Math.floor(cr / 5));
-  scores.INT += magicRole ? 2 : 0;
-  scores.CHA += /leader|captain|emissary|lieutenant|pretender/i.test(`${member.role} ${member.tier}`) ? 3 : 0;
-  Object.keys(scores).forEach(key => { scores[key] = Math.min(24, scores[key]); });
+  const scores = generatedAbilityScores(member, preset, cr);
   const proficiency = Math.min(9, 2 + Math.floor((cr - 1) / 4));
   const hitDiceCount = Math.max(2, Math.ceil(cr * 1.7 + 5));
   const hitPoints = Math.max(12, Math.round(hitDiceCount * (6.5 + modifier(scores.CON))));
-  const armorClass = 10 + (preset.armor === "heavy" ? modifier(scores.STR) : modifier(scores.DEX)) + Number(preset.armorBonus) + Math.floor(cr / 8);
+  const armor = generatedArmorClass(member, preset, scores, cr);
+  const armorClass = armor.value;
   const attackBonus = proficiency + modifier(scores[preset.primary]);
   const damageDie = Number(preset.damageDie);
   const attackCount = cr >= 14 ? 3 : cr >= 5 ? 2 : 1;
@@ -2077,9 +2499,30 @@ function statBlockFor(member) {
   if (/artifact|control|ego|pride|challenge|pressure/.test(weaknessText)) traits.push(`<strong>Exploitable Flaw.</strong> When reminded of its recorded weakness, it has disadvantage on its next Wisdom saving throw; this can affect it once per encounter.`);
   if (/fear|water|injury|pride/.test(weaknessText)) traits.push(`<strong>Exploitable Weakness.</strong> ${escapeHtml(member.weaknesses)} A creature that identifies and pressures this weakness can impose disadvantage on one of this creature's actions per encounter.`);
   if (!traits.length || !weaknessText) traits.push(`<strong>Human Frailty.</strong> ${escapeHtml(member.weaknesses || "A character flaw creates an opening when exploited narratively.")}`);
+  const secretNature = secretNatureTraits(member.origin);
+  if (secretNature) traits.push(`<strong>${escapeHtml(secretNature[0])}.</strong> ${escapeHtml(secretNature[1]).replaceAll("{dc}", saveDc)}`);
+  if (stage?.transition) traits.push(`<strong>${escapeHtml(stage.trigger)}.</strong> ${escapeHtml(stage.transition)}`);
+  if (stage?.legendaryResistance) traits.push(`<strong>Legendary Resistance (${stage.legendaryResistance}/Day).</strong> If the creature fails a saving throw, it can choose to succeed instead.`);
+  if (cr >= 20) traits.push(`<strong>Mythic Resurgence (1/Day).</strong> The first time the creature is reduced to 0 hit points, it is restored to ${Math.ceil(hitPoints / 2)} hit points and becomes the final-stage form. It then gains access to its Mythic Actions.`);
 
   const edition = data.settings.gameSystem === "5.5e" ? "D&D 5.5e (2024)" : "D&D 5e (2014)";
   const initiative = data.settings.gameSystem === "5.5e" ? `<p class="stat-meta"><strong>Initiative</strong> ${signed(modifier(scores.DEX) + 1)}</p>` : "";
+  const stageName = stage?.name ? ` — ${stage.name}` : "";
+  const legendaryActions = cr >= 10 ? `
+        <h4>Legendary Actions</h4>
+        <p>The creature can take ${cr >= 18 ? "3" : "2"} legendary actions, choosing from the options below. Only one legendary action can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.</p>
+        <p><strong>Move.</strong> The creature moves up to half its speed without provoking opportunity attacks.</p>
+        <p><strong>Commanding Strike.</strong> The creature makes one weapon attack. The attack deals an extra ${Math.max(1, Math.ceil(cr / 6))}d6 damage.</p>
+        <p><strong>Break the Line (Costs 2 Actions).</strong> Creatures of the creature's choice in a 15-foot cone must succeed on a DC ${saveDc} Strength saving throw or take ${Math.max(2, Math.ceil(cr / 4))}d8 damage and be pushed 15 feet.</p>
+        ${magicRole ? `<p><strong>Psychic Reversal (Costs 2 Actions).</strong> One creature that the creature can see within 60 feet repeats its last failed saving throw or suffers ${Math.max(2, Math.ceil(cr / 3))}d8 psychic damage (DC ${saveDc}).</p>` : ""}`
+    : "";
+  const mythicActions = cr >= 20 && (!stage || stage.mythic) ? `
+        <h4>Mythic Actions</h4>
+        <p>Once Mythic Resurgence activates, the creature may take the following actions when it uses its legendary actions.</p>
+        <p><strong>Unmake (Costs 1 Action).</strong> One creature within 60 feet loses any temporary hit points and takes ${Math.max(3, Math.ceil(cr / 3))}d8 force damage, or half as much on a successful DC ${saveDc} Constitution save.</p>
+        <p><strong>Rewrite the Field (Costs 2 Actions).</strong> The creature moves up to its speed and chooses up to three creatures it can see. Each must succeed on a DC ${saveDc} Wisdom save or fall prone and be unable to take reactions until the end of its next turn.</p>
+        <p><strong>Last Dominion (Costs 3 Actions).</strong> The battlefield changes around the creature. Until the start of its next turn, hostile creatures entering an area within 15 feet take ${Math.max(2, Math.ceil(cr / 4))}d10 damage of a type appropriate to the creature's origin.</p>`
+    : "";
   return {
     edition,
     cr,
@@ -2094,7 +2537,7 @@ function statBlockFor(member) {
     saveDc,
     html: `
       <article class="statblock">
-        <h3>${escapeHtml(memberDisplayName(member))}</h3>
+        <h3>${escapeHtml(memberDisplayName(member))}${escapeHtml(stageName)}</h3>
         <p class="stat-subtitle">${escapeHtml(member.origin || "Unknown origin")} · ${escapeHtml(member.role)} · ${escapeHtml(preset.name)} · ${edition}</p>
         <hr class="stat-rule">
         <p class="stat-meta"><strong>Armor Class</strong> ${armorClass} (${escapeHtml(preset.armor)} armor)</p>
@@ -2122,8 +2565,35 @@ function statBlockFor(member) {
         <p><strong>Fear.</strong> ${escapeHtml(member.fears || "No known fear.")}</p>
         <p><strong>Secret.</strong> ${escapeHtml(member.notes || "No secret recorded.")}</p>
         ${data.settings.gameSystem === "5.5e" && cr >= 8 ? `<h4>Reactions</h4><p><strong>Bloodied Resolve.</strong> The first time this creature becomes bloodied, it can immediately move up to half its speed without provoking opportunity attacks.</p>` : ""}
+        ${legendaryActions}
+        ${mythicActions}
       </article>`
   };
+}
+
+function combatStagesFor(member) {
+  const cr = dangerToLevel(member);
+  if (member.combatForm === "transformation") {
+    return [
+      { name: "Mortal Form", level: Math.max(1, cr - Math.max(2, Math.floor(cr / 4))), trigger: "Hidden Nature", transition: "When this form is reduced to 0 hit points, its true form replaces it and begins with the hit points shown in that stage." },
+      { name: "True Form", level: cr, trigger: "Transformation", transition: "This form appears after the mortal disguise is destroyed.", legendaryResistance: cr >= 14 ? 1 : 0, mythic: true }
+    ];
+  }
+  if (member.combatForm === "multistage") {
+    const stages = [
+      { name: "Stage I: Containment", level: Math.max(1, cr - 3), trigger: "Stage Trigger", transition: "At 0 hit points, this stage collapses and Stage II begins." },
+      { name: "Stage II: Unleashed", level: cr, trigger: "Escalation", transition: "This stage begins at the end of the same round in which Stage I is defeated.", legendaryResistance: cr >= 14 ? 1 : 0 }
+    ];
+    if (cr >= 18) stages.push({ name: "Stage III: Final Dominion", level: Math.min(30, cr + 2), trigger: "Final Form", transition: "This stage replaces Stage II at 0 hit points and renews the creature's legendary actions.", legendaryResistance: 2, mythic: true });
+    return stages;
+  }
+  return [{ level: cr, mythic: true }];
+}
+
+function generatedStatBlocksHtml(member) {
+  return combatStagesFor(member)
+    .map(stage => statBlockFor({ ...member, level: stage.level }, stage).html)
+    .join("");
 }
 
 function isSafeStatBlockUrl(value) {
@@ -2152,7 +2622,7 @@ function customStatBlockHtml(member) {
     const href = isSafeStatBlockUrl(member.statBlockUrl) ? member.statBlockUrl : "";
     return `<article class="statblock-link"><p class="eyebrow">External stat block</p><p>${href ? escapeHtml(href) : "Add a valid stat block URL in this member's record."}</p>${href ? `<a class="button button-gold" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Open stat block</a>` : ""}</article>`;
   }
-  return statBlockFor(member).html;
+  return generatedStatBlocksHtml(member);
 }
 
 function showStatBlock(memberId) {
@@ -2346,11 +2816,10 @@ function deleteTimelineEvent(eventId) {
 }
 
 function renderRelationshipMap() {
-  const members = membersInOrganization();
-  const tiers = hierarchyTiers();
+  const members = membersInWorld();
   const map = document.querySelector("#relationship-map");
   if (!members.length) {
-    map.innerHTML = `<p class="timeline-empty">Add members to this organization to build its relationship map.</p>`;
+    map.innerHTML = `<p class="timeline-empty">Add members to a faction in this world to build its relationship map.</p>`;
     return;
   }
   const byId = new Map(members.map(member => [member.id, member]));
@@ -2362,25 +2831,26 @@ function renderRelationshipMap() {
       }
     });
   });
-  map.innerHTML = tiers.map((tier, index) => {
-    const tierMembers = members.filter(member => member.tier === tier);
-    if (!tierMembers.length) return "";
-    return `${index ? `<div class="map-connector" aria-hidden="true">↓</div>` : ""}
-      <section class="map-tier" aria-label="${escapeHtml(tier)}">
-        ${tierMembers.map(member => `<button class="map-node" type="button" data-map-member="${escapeHtml(member.id)}">
-          <small>${escapeHtml(tier)}</small>
-          <strong>${escapeHtml(memberDisplayName(member))}</strong>
-          <span>${escapeHtml(member.role)}</span>
-          ${member.reportsTo && byId.has(member.reportsTo) ? `<span>↓ Reports to ${escapeHtml(memberDisplayName(byId.get(member.reportsTo)))}</span>` : "<span>Top authority</span>"}
-          ${(member.links ?? []).length ? `<span class="map-relationships">${member.links.map(link => {
-            const target = byId.get(link.targetId);
-            return target ? `${link.secret ? "◈ " : ""}${escapeHtml(link.type)} ${"◆".repeat(Number(link.strength) || 1)} ${escapeHtml(memberDisplayName(target))}` : "";
-          }).filter(Boolean).join("<br>")}</span>` : ""}
-        </button>`).join("")}
-      </section>`;
+  const memberCard = member => `<button class="map-node" type="button" data-map-member="${escapeHtml(member.id)}">
+    <small>${escapeHtml(member.tier)}</small>
+    <strong>${escapeHtml(memberDisplayName(member))}</strong>
+    <span>${escapeHtml(member.role)}</span>
+    ${member.reportsTo && byId.has(member.reportsTo) ? `<span>↓ Reports to ${escapeHtml(memberDisplayName(byId.get(member.reportsTo)))}</span>` : "<span>Faction authority</span>"}
+  </button>`;
+  map.innerHTML = organizationsInWorld().map(organization => {
+    const factionMembers = members.filter(member => member.organizationId === organization.id);
+    if (!factionMembers.length) return "";
+    return `<section class="map-faction" aria-label="${escapeHtml(organization.name)}">
+      <div class="map-faction-heading"><p class="eyebrow">Faction</p><h3>${escapeHtml(organization.name)}</h3></div>
+      ${organization.hierarchyTiers.map((tier, index) => {
+        const tierMembers = factionMembers.filter(member => member.tier === tier);
+        if (!tierMembers.length) return "";
+        return `${index ? `<div class="map-connector" aria-hidden="true">↓</div>` : ""}<section class="map-tier" aria-label="${escapeHtml(tier)}">${tierMembers.map(memberCard).join("")}</section>`;
+      }).join("")}
+    </section>`;
   }).join("") + `
     <section class="map-network" aria-label="All faction relationships">
-      <div class="map-network-heading"><strong>Relationship network</strong><span>${relationshipLinks.size} connections</span></div>
+      <div class="map-network-heading"><strong>World relationship network</strong><span>${relationshipLinks.size} connections</span></div>
       ${relationshipLinks.size ? `<div class="map-network-links">${[...relationshipLinks.values()].map(link => {
         const source = byId.get(link.sourceId);
         const target = byId.get(link.targetId);
@@ -2401,9 +2871,9 @@ function openRelationshipEditor(memberId) {
   document.querySelector("#relationship-source-id").value = member.id;
   document.querySelector("#relationship-form").reset();
   document.querySelector("#relationship-id").value = "";
-  document.querySelector("#relationship-target").innerHTML = membersInOrganization()
+  document.querySelector("#relationship-target").innerHTML = membersInWorld()
     .filter(item => item.id !== member.id)
-    .map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(memberDisplayName(item))} · ${escapeHtml(item.role)}</option>`)
+    .map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(memberOptionLabel(item))}</option>`)
     .join("");
   if (!document.querySelector("#relationship-target").options.length) {
     document.querySelector("#relationship-form").hidden = true;
@@ -2453,7 +2923,10 @@ function saveRelationship(event) {
   };
   if (relationship.targetId === member.id) return;
   const target = data.members.find(item => item.id === relationship.targetId);
-  if (!target) return;
+  if (!target || !membersInWorld().some(item => item.id === target.id)) {
+    showToast("Relationships can only connect factions inside the same world.");
+    return;
+  }
   const index = member.links.findIndex(link => link.id === relationshipId);
   const oldTargetId = index >= 0 ? member.links[index].targetId : "";
   if (index >= 0) member.links[index] = relationship;
@@ -2551,7 +3024,7 @@ function toggleConsequence(consequenceId) {
 }
 
 function campaign() {
-  return currentOrganization()?.campaign;
+  return currentWorld()?.campaign;
 }
 
 function campaignDateForDay(dayIndex, calendar = campaign()?.calendar) {
@@ -2611,16 +3084,16 @@ function campaignDateLabel(dayIndex = campaign()?.currentDay ?? 0, fallback = ""
 }
 
 function openCampaignDialog() {
-  const organization = currentOrganization();
-  if (!organization) return;
-  document.querySelector("#campaign-title").textContent = organization.name;
+  const world = currentWorld();
+  if (!world) return;
+  document.querySelector("#campaign-title").textContent = world.name;
   document.querySelector("#campaign-event-form").hidden = true;
   document.querySelector("#scheme-form").hidden = true;
-  document.querySelector("#campaign-event-members").innerHTML = membersInOrganization()
-    .map(member => `<option value="${escapeHtml(member.id)}">${escapeHtml(memberDisplayName(member))} · ${escapeHtml(member.role)}</option>`)
+  document.querySelector("#campaign-event-members").innerHTML = membersInWorld()
+    .map(member => `<option value="${escapeHtml(member.id)}">${escapeHtml(memberOptionLabel(member))}</option>`)
     .join("");
-  document.querySelector("#scheme-owner").innerHTML = `<option value="">Unassigned</option>${membersInOrganization()
-    .map(member => `<option value="${escapeHtml(member.id)}">${escapeHtml(memberDisplayName(member))}</option>`)
+  document.querySelector("#scheme-owner").innerHTML = `<option value="">Unassigned</option>${membersInWorld()
+    .map(member => `<option value="${escapeHtml(member.id)}">${escapeHtml(memberOptionLabel(member))}</option>`)
     .join("")}`;
   renderCampaign();
   if (!document.querySelector("#campaign-dialog").classList.contains("inline-workspace")) {
@@ -2645,7 +3118,7 @@ function renderCampaignEvents() {
   const byId = new Map(data.members.map(member => [member.id, member]));
   const list = document.querySelector("#campaign-event-list");
   if (!state.events.length) {
-    list.innerHTML = `<p class="timeline-empty">No faction events recorded. Add a victory, setback, betrayal, or discovery.</p>`;
+    list.innerHTML = `<p class="timeline-empty">No world events recorded. Add a victory, setback, betrayal, or discovery involving any faction.</p>`;
     return;
   }
   list.innerHTML = [...state.events].sort((a, b) => b.day - a.day).map(event => `
@@ -2700,7 +3173,7 @@ function saveCampaignEvent(event) {
   else state.events.push(campaignEvent);
   syncFactionEventToMemberTimelines(campaignEvent);
   document.querySelector("#campaign-event-form").hidden = true;
-  saveData(id ? "Faction event updated." : "Faction event recorded.");
+  saveData(id ? "World event updated." : "World event recorded.");
   renderCampaign();
 }
 
@@ -2732,13 +3205,13 @@ function syncFactionEventToMemberTimelines(campaignEvent) {
 }
 
 function deleteCampaignEvent(eventId) {
-  if (!window.confirm("Delete this faction event and its linked timeline entries?")) return;
+  if (!window.confirm("Delete this world event and its linked timeline entries?")) return;
   const state = campaign();
   state.events = state.events.filter(event => event.id !== eventId);
   data.members.forEach(member => {
     member.events = member.events.filter(event => event.sourceKey !== `faction:${eventId}`);
   });
-  saveData("Faction event deleted.");
+  saveData("World event deleted.");
   renderCampaign();
 }
 
@@ -2747,7 +3220,7 @@ function renderSchemes() {
   const byId = new Map(data.members.map(member => [member.id, member]));
   const list = document.querySelector("#scheme-list");
   if (!state.schemes.length) {
-    list.innerHTML = `<p class="timeline-empty">No schemes recorded. Add a long-term plan with a deadline to keep faction pressure visible.</p>`;
+    list.innerHTML = `<p class="timeline-empty">No schemes recorded. Add a long-term faction plan with a deadline to keep world pressure visible.</p>`;
     return;
   }
   list.innerHTML = [...state.schemes].sort((a, b) => a.deadlineDay - b.deadlineDay).map(scheme => {
@@ -2916,7 +3389,7 @@ function renderWorldTimeline() {
     <article class="world-timeline-item ${entry.kind} ${entry.day < state.currentDay ? "past" : ""}" ${entry.kind === "today" ? 'aria-current="date"' : ""}>
       <time class="world-timeline-date">Day ${entry.day + 1}<br>${escapeHtml(campaignDateLabel(entry.day, entry.dateLabel))}</time>
       <div class="world-timeline-content">
-        <span class="world-timeline-kind">${entry.kind === "scheme" ? "Scheme deadline" : entry.kind === "today" ? "Now" : "Faction event"}</span>
+        <span class="world-timeline-kind">${entry.kind === "scheme" ? "Scheme deadline" : entry.kind === "today" ? "Now" : "World event"}</span>
         <h4>${escapeHtml(entry.title)}</h4>
         <p>${escapeHtml(entry.detail)}</p>
       </div>
@@ -3115,10 +3588,10 @@ function openEncounterBuilder(encounterId = null) {
 }
 
 function renderEncounterMemberOptions(selectedIds = []) {
-  document.querySelector("#encounter-member-options").innerHTML = membersInOrganization().map(member => `
+  document.querySelector("#encounter-member-options").innerHTML = membersInWorld().map(member => `
     <label class="encounter-member-option">
       <input type="checkbox" value="${escapeHtml(member.id)}" ${selectedIds.includes(member.id) ? "checked" : ""}>
-      <span><strong>${escapeHtml(memberDisplayName(member))}</strong><small>${escapeHtml(member.role)} · CR ${dangerToLevel(member)} · ${escapeHtml(member.status)}</small></span>
+      <span><strong>${escapeHtml(memberDisplayName(member))}</strong><small>${escapeHtml(memberOptionLabel(member))} · CR ${dangerToLevel(member)} · ${escapeHtml(member.status)}</small></span>
     </label>
   `).join("");
 }
@@ -3210,7 +3683,7 @@ function renderSavedEncounters() {
         </div>
       </article>
     `).join("")
-    : `<p class="timeline-empty">No saved encounters for this faction.</p>`;
+    : `<p class="timeline-empty">No saved encounters owned by this faction.</p>`;
 }
 
 function deleteEncounter(encounterId) {
@@ -3242,7 +3715,7 @@ function printEncounterSheet() {
   const assessment = encounterAssessment(encounter.memberIds);
   const html = `<section class="encounter-print">
     <h1>${escapeHtml(encounter.name)}</h1>
-    <p><strong>${escapeHtml(currentOrganization().name)}</strong>${encounter.location ? ` · ${escapeHtml(encounter.location)}` : ""} · ${escapeHtml(encounter.type)}</p>
+    <p><strong>${escapeHtml(currentWorld().name)}</strong>${encounter.location ? ` · ${escapeHtml(encounter.location)}` : ""} · ${escapeHtml(encounter.type)}</p>
     <div class="encounter-print-summary">
       <div><strong>${assessment.difficulty}</strong><br>Difficulty</div>
       <div><strong>${data.settings.partySize} at level ${data.settings.partyLevel}</strong><br>Party</div>
@@ -3269,7 +3742,7 @@ function printEncounterHandout() {
       <p><strong>Location:</strong> ${escapeHtml(encounter.location || "Undisclosed")}</p>
       <p><strong>Situation:</strong> ${escapeHtml(encounter.objective || "A dangerous situation develops.")}</p>
       <p><strong>Known figures:</strong> ${visibleNames || "Unknown"}</p>
-      <p><strong>Faction:</strong> ${escapeHtml(currentOrganization().name)}</p>
+      <p><strong>World:</strong> ${escapeHtml(currentWorld().name)}</p>
     </div>
     <h2>What the players know</h2>
     ${members.map(member => `<section class="handout-box"><h3>${escapeHtml(memberDisplayName(member))}</h3><p>${escapeHtml(member.role)} · ${escapeHtml(member.origin)}</p><p><strong>Public goals:</strong> ${escapeHtml(member.goals)}</p><p><strong>Visible presence:</strong> ${escapeHtml(member.strengths)}</p></section>`).join("")}
@@ -3319,7 +3792,7 @@ function changeSuperiorByKeyboard(memberId, assign) {
 function exportData() {
   const payload = {
     format: "nemesis-forge-backup",
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     data
   };
@@ -3375,7 +3848,6 @@ function printFaction() {
     <section class="print-dossier">
       <h1>${escapeHtml(organization.name)}</h1>
       <p>${escapeHtml(organization.description)}</p>
-      <p><em>${escapeHtml(organization.motto)}</em></p>
       ${members.map(member => `${customStatBlockHtml(member)}`).join("")}
     </section>`;
   printHtml(dossier);
@@ -3453,8 +3925,118 @@ function showToast(message) {
   toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2800);
 }
 
+function tourTarget() {
+  return tourSteps[tourIndex]?.selector ? document.querySelector(tourSteps[tourIndex].selector) : null;
+}
+
+function positionTourStep() {
+  const overlay = document.querySelector("#tour-overlay");
+  const spotlight = document.querySelector("#tour-spotlight");
+  const card = document.querySelector("#tour-card");
+  if (overlay.hidden) return;
+  const target = tourTarget();
+  const padding = 8;
+  if (!target) {
+    spotlight.hidden = true;
+    card.style.left = "50%";
+    card.style.top = "50%";
+    card.style.transform = "translate(-50%, -50%)";
+    return;
+  }
+
+  const rect = target.getBoundingClientRect();
+  spotlight.hidden = false;
+  spotlight.style.left = `${Math.max(6, rect.left - padding)}px`;
+  spotlight.style.top = `${Math.max(6, rect.top - padding)}px`;
+  spotlight.style.width = `${Math.min(window.innerWidth - 12, rect.width + padding * 2)}px`;
+  spotlight.style.height = `${Math.min(window.innerHeight - 12, rect.height + padding * 2)}px`;
+
+  const cardRect = card.getBoundingClientRect();
+  const gap = 18;
+  let left = rect.left + rect.width / 2 - cardRect.width / 2;
+  let top = rect.bottom + gap;
+  if (top + cardRect.height > window.innerHeight - 12) top = rect.top - cardRect.height - gap;
+  if (top < 12) {
+    left = rect.right + gap;
+    top = Math.max(12, rect.top);
+  }
+  if (left + cardRect.width > window.innerWidth - 12) left = window.innerWidth - cardRect.width - 12;
+  card.style.left = `${Math.max(12, left)}px`;
+  card.style.top = `${Math.min(window.innerHeight - cardRect.height - 12, Math.max(12, top))}px`;
+  card.style.transform = "none";
+}
+
+function showTourStep(index) {
+  tourIndex = Math.max(0, Math.min(tourSteps.length - 1, index));
+  const step = tourSteps[tourIndex];
+  step.prepare?.();
+  document.querySelector("#tour-title").textContent = step.title;
+  document.querySelector("#tour-copy").textContent = step.copy;
+  document.querySelector("#tour-progress").textContent = `Quick tour · ${tourIndex + 1} of ${tourSteps.length}`;
+  document.querySelector("#tour-announcement").textContent = `${step.title}. Step ${tourIndex + 1} of ${tourSteps.length}.`;
+  document.querySelector("#tour-back").disabled = tourIndex === 0;
+  document.querySelector("#tour-next").textContent = tourIndex === tourSteps.length - 1 ? "Finish" : "Next";
+  document.querySelectorAll(".tour-target").forEach(element => element.classList.remove("tour-target"));
+  const target = tourTarget();
+  if (target) {
+    target.classList.add("tour-target");
+    target.scrollIntoView({ block: "center", inline: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  } else {
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }
+  window.setTimeout(positionTourStep, 180);
+}
+
+function prefersReducedMotion() {
+  return Boolean(data.settings.reduceMotion)
+    || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function startTour() {
+  tourPreviousFocus = document.activeElement;
+  const overlay = document.querySelector("#tour-overlay");
+  setTourPageInert(true);
+  overlay.hidden = false;
+  document.body.classList.add("tour-open");
+  showTourStep(0);
+  window.setTimeout(() => document.querySelector("#tour-next").focus(), 0);
+}
+
+function setTourPageInert(inert) {
+  document.querySelectorAll(".site-header, .app-shell, footer, .history-toolbar")
+    .forEach(element => {
+      element.inert = inert;
+      if (inert) element.setAttribute("aria-hidden", "true");
+      else element.removeAttribute("aria-hidden");
+    });
+}
+
+function endTour(completed = false) {
+  document.querySelector("#tour-overlay").hidden = true;
+  document.body.classList.remove("tour-open");
+  setTourPageInert(false);
+  document.querySelectorAll(".tour-target").forEach(element => element.classList.remove("tour-target"));
+  try {
+    localStorage.setItem(TOUR_STORAGE_KEY, "1");
+  } catch (error) {
+    console.warn("Could not remember tour preference:", error);
+  }
+  if (tourPreviousFocus instanceof HTMLElement) tourPreviousFocus.focus();
+  tourPreviousFocus = null;
+  if (completed) showToast("Tour complete. Reopen it anytime from the site guide.");
+}
+
 elements.organizationSelect.addEventListener("change", event => {
   data.selectedOrganizationId = event.target.value;
+  data.selectedMemberId = membersInOrganization()[0]?.id ?? null;
+  clearFilters();
+  saveData();
+  render();
+});
+
+elements.worldSelect.addEventListener("change", event => {
+  data.selectedWorldId = event.target.value;
+  data.selectedOrganizationId = organizationsInWorld()[0]?.id ?? null;
   data.selectedMemberId = membersInOrganization()[0]?.id ?? null;
   clearFilters();
   saveData();
@@ -3540,7 +4122,11 @@ elements.memberDetail.addEventListener("click", event => {
   const timelineButton = event.target.closest("[data-timeline-member]");
   const relationsButton = event.target.closest("[data-relations-member]");
   const deleteButton = event.target.closest("[data-delete-member]");
-  if (event.target.closest("[data-empty-add]")) openMemberDialog();
+  if (event.target.closest("[data-empty-add]")) {
+    if (currentOrganization()) openMemberDialog();
+    else if (currentWorld()) openOrganizationDialog();
+    else openWorldDialog();
+  }
   if (editButton) openMemberDialog(data.members.find(member => member.id === editButton.dataset.editMember));
   if (statButton) showStatBlock(statButton.dataset.statblockMember);
   if (timelineButton) openTimeline(timelineButton.dataset.timelineMember);
@@ -3552,12 +4138,24 @@ elements.memberDetail.addEventListener("click", event => {
 document.querySelector("#clear-filters").addEventListener("click", () => { clearFilters(); renderRoster(); });
 document.querySelector("#generate-member").addEventListener("click", generateMember);
 document.querySelector("#add-member").addEventListener("click", () => openMemberDialog());
+document.querySelector("#add-world").addEventListener("click", () => openWorldDialog());
+document.querySelector("#edit-world").addEventListener("click", () => openWorldDialog(currentWorld()));
+document.querySelector("#delete-world").addEventListener("click", deleteWorld);
+elements.worldForm.addEventListener("submit", saveWorld);
 document.querySelector("#add-organization").addEventListener("click", () => openOrganizationDialog());
 document.querySelector("#edit-organization").addEventListener("click", () => openOrganizationDialog(currentOrganization()));
 document.querySelector("#delete-organization").addEventListener("click", deleteOrganization);
 elements.memberForm.addEventListener("submit", saveMember);
 document.querySelector("#member-name").addEventListener("input", updateMemberIdentityPreview);
 document.querySelector("#member-title").addEventListener("input", updateMemberIdentityPreview);
+document.querySelector("#member-tier").addEventListener("change", () => {
+  const memberId = document.querySelector("#member-id").value;
+  document.querySelector("#member-level").value = challengeRatingForTier(
+    currentOrganization(),
+    document.querySelector("#member-tier").value,
+    memberId
+  );
+});
 document.querySelector("#member-name").addEventListener("change", () => {
   const selected = catalogs().names.map(parseNameOption).find(option => option.name.toLowerCase() === document.querySelector("#member-name").value.trim().toLowerCase());
   if (selected) document.querySelector("#member-gender").value = selected.gender;
@@ -3578,7 +4176,6 @@ document.querySelector("#preset-button").addEventListener("click", () => openPre
 document.querySelector("#generate-faction").addEventListener("click", () => {
   document.querySelector("#faction-generator-form").reset();
   document.querySelector("#faction-generator-size").value = 10;
-  document.querySelector("#faction-generator-danger").value = "High";
   document.querySelector("#faction-generator-threat").value = "Regional";
   document.querySelector("#faction-generator-style").value = "tyrant";
   document.querySelector("#faction-generator-dialog").showModal();
@@ -3604,7 +4201,7 @@ document.querySelector("#preset-list").addEventListener("click", event => {
 document.querySelector("#relationship-button").addEventListener("click", openRelationshipMap);
 document.querySelector("#campaign-button").addEventListener("click", openCampaignDialog);
 document.querySelector("#calendar-button").addEventListener("click", () => {
-  if (!currentOrganization()) return;
+  if (!currentWorld()) return;
   openCalendarEditor();
 });
 document.querySelector("#encounter-button").addEventListener("click", () => openEncounterBuilder());
@@ -3662,6 +4259,15 @@ document.querySelector("#domain-workspace").addEventListener("click", event => {
 document.querySelector("#workspace-collapse").addEventListener("click", () => {
   setSidebarCollapsed(!document.querySelector(".app-shell").classList.contains("sidebar-collapsed"));
 });
+document.querySelector("#tour-close").addEventListener("click", () => endTour());
+document.querySelector("#tour-skip").addEventListener("click", () => endTour());
+document.querySelector("#tour-back").addEventListener("click", () => showTourStep(tourIndex - 1));
+document.querySelector("#tour-next").addEventListener("click", () => {
+  if (tourIndex === tourSteps.length - 1) endTour(true);
+  else showTourStep(tourIndex + 1);
+});
+window.addEventListener("resize", positionTourStep);
+window.addEventListener("scroll", positionTourStep, { passive: true });
 document.querySelector("#undo-button").addEventListener("click", undoChange);
 document.querySelector("#redo-button").addEventListener("click", redoChange);
 document.querySelector("#consequence-button").addEventListener("click", openConsequences);
@@ -3703,7 +4309,10 @@ document.querySelector("#timeline-list").addEventListener("click", event => {
 document.querySelector("#relationship-map").addEventListener("click", event => {
   const button = event.target.closest("[data-map-member]");
   if (!button) return;
-  data.selectedMemberId = button.dataset.mapMember;
+  const member = data.members.find(item => item.id === button.dataset.mapMember);
+  if (!member) return;
+  data.selectedOrganizationId = member.organizationId;
+  data.selectedMemberId = member.id;
   if (document.querySelector("#relationship-dialog").classList.contains("inline-workspace")) {
     selectWorkspace("roster");
     openWorkspacePrimary("roster");
@@ -3858,6 +4467,36 @@ document.addEventListener("click", event => {
 }, true);
 
 document.addEventListener("keydown", event => {
+  if (!document.querySelector("#tour-overlay").hidden) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      endTour();
+      return;
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      document.querySelector("#tour-next").click();
+      return;
+    }
+    if (event.key === "ArrowLeft" && tourIndex > 0) {
+      event.preventDefault();
+      showTourStep(tourIndex - 1);
+      return;
+    }
+    if (event.key === "Tab") {
+      const controls = [...document.querySelector("#tour-card").querySelectorAll("button:not(:disabled)")];
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+      return;
+    }
+  }
   const typing = event.target.matches("input, textarea, select, [contenteditable='true']");
   if (typing || !(event.ctrlKey || event.metaKey) || event.altKey) return;
   if (event.key.toLowerCase() === "z" && !event.shiftKey) {
@@ -3887,3 +4526,13 @@ try {
   console.warn("Could not load sidebar preference:", error);
 }
 render();
+
+let shouldStartTour = new URLSearchParams(window.location.search).has("tour");
+if (!shouldStartTour) {
+  try {
+    shouldStartTour = localStorage.getItem(TOUR_STORAGE_KEY) !== "1";
+  } catch (error) {
+    console.warn("Could not load tour preference:", error);
+  }
+}
+if (shouldStartTour) window.setTimeout(startTour, 500);

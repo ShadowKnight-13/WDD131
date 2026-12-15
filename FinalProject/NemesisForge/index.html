@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Build and manage a living army of villains, commanders, and followers for your tabletop campaign.">
   <title>Nemesis Forge | The Living Army</title>
-  <link rel="icon" type="image/png" href="images/exec-615ced39-e47f-406c-9620-46bb15d00aee.png">
-  <link rel="apple-touch-icon" href="images/exec-615ced39-e47f-406c-9620-46bb15d00aee.png">
+  <link rel="icon" type="image/webp" href="images/nemesis-forge-mark.webp">
+  <link rel="apple-touch-icon" type="image/webp" href="images/nemesis-forge-mark.webp">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="script.js"></script>
 </head>
@@ -18,8 +18,8 @@
     <span id="history-status" class="sr-only" aria-live="polite"></span>
   </div>
   <header class="site-header">
-    <a class="brand" href="index.html" aria-label="Nemesis Forge home">
-      <img src="images/exec-615ced39-e47f-406c-9620-46bb15d00aee.png" width="36" height="36" alt="">
+    <a class="brand" href="index.html">
+      <img src="images/nemesis-forge-mark.webp" width="52" height="52" alt="" decoding="async">
       <span>
         <strong>Nemesis Forge</strong>
         <small>The Living Army</small>
@@ -72,9 +72,9 @@
     <section id="faction-workspace" class="domain-workspace">
     <section class="hero">
       <div>
-        <p class="eyebrow">Faction workbench · Live project</p>
-        <h1>Faction command center</h1>
-        <p class="hero-copy">Build the hierarchy, develop adversaries, and track campaign pressure.</p>
+        <p class="eyebrow">World & faction workbench · Live project</p>
+        <h1>World command center</h1>
+        <p class="hero-copy">Organize factions into worlds, develop adversaries, and advance one shared campaign clock per world.</p>
       </div>
       <div class="hero-actions">
         <button class="button button-gold" id="generate-member" type="button"><span aria-hidden="true">✦</span> Generate member</button>
@@ -85,9 +85,22 @@
 
     <section class="dashboard" aria-label="Army dashboard">
       <aside class="panel organization-panel">
-        <div class="section-heading">
+        <div class="world-heading">
           <div>
-            <p class="eyebrow">Project</p>
+            <p class="eyebrow">Current world</p>
+            <label class="sr-only" for="world-select">Selected world</label>
+            <select id="world-select"></select>
+            <p id="world-description" class="world-description"></p>
+          </div>
+          <button class="icon-button" id="edit-world" type="button" aria-label="Edit selected world" title="Edit world">✎</button>
+        </div>
+        <div class="world-actions">
+          <button class="text-button" id="add-world" type="button">+ New world</button>
+          <button class="text-button danger-text" id="delete-world" type="button">Delete world</button>
+        </div>
+        <div class="section-heading faction-heading">
+          <div>
+            <p class="eyebrow">Faction</p>
             <h2>Faction</h2>
           </div>
           <button class="icon-button" id="edit-organization" type="button" aria-label="Edit selected organization" title="Edit organization">✎</button>
@@ -96,43 +109,17 @@
         <select id="organization-select"></select>
         <p id="organization-description" class="organization-description"></p>
         <div class="organization-meta">
-          <span id="organization-motto"></span>
           <span id="organization-threat"></span>
         </div>
         <div class="stacked-actions">
           <button class="button button-secondary" id="add-organization" type="button">+ New organization</button>
           <button class="button button-secondary" id="print-faction" type="button">Print faction dossier</button>
+          <button class="button button-secondary consequence-button" id="consequence-button" type="button">Campaign consequences <span id="consequence-count">0</span></button>
           <button class="text-button danger-text" id="delete-organization" type="button">Delete organization</button>
         </div>
       </aside>
 
       <section class="panel detail-panel" id="member-detail" aria-live="polite"></section>
-
-      <aside class="panel overview-panel">
-        <p class="eyebrow">Telemetry</p>
-        <h2>Threat analysis</h2>
-        <div class="stat-grid">
-          <div class="stat">
-            <span id="total-count">0</span>
-            <small>Total</small>
-          </div>
-          <div class="stat stat-active">
-            <span id="active-count">0</span>
-            <small>Active</small>
-          </div>
-          <div class="stat stat-defeated">
-            <span id="defeated-count">0</span>
-            <small>Defeated</small>
-          </div>
-        </div>
-        <div class="threat-block">
-          <span>Rising threat</span>
-          <strong id="average-danger">—</strong>
-          <div class="threat-track"><span id="threat-meter"></span></div>
-        </div>
-        <button class="button button-secondary consequence-button" id="consequence-button" type="button">Campaign consequences <span id="consequence-count">0</span></button>
-        <p class="storage-note"><span aria-hidden="true">◆</span> Saved locally on this device</p>
-      </aside>
     </section>
 
     <section class="roster-section">
@@ -311,24 +298,24 @@
             <option>Defeated</option>
           </select>
         </label>
-        <label>Danger level
-          <select id="member-danger" name="danger">
-            <option>Low</option>
-            <option selected>Moderate</option>
-            <option>High</option>
-            <option>Severe</option>
-            <option>Legendary</option>
-          </select>
-        </label>
         <label>Species / origin
           <input id="member-origin" name="origin" maxlength="60" placeholder="Ash-born human">
         </label>
         <label>Combat level / CR
-          <input id="member-level" name="level" type="number" min="1" max="30" step="1" placeholder="Auto from danger">
+          <input id="member-level" name="level" type="number" min="1" max="30" step="1" readonly>
+          <small class="field-hint">Automatically set by this faction's threat range and hierarchy tier.</small>
         </label>
         <label>Stat block preset
           <select id="member-presetId" name="presetId"></select>
           <button class="text-button" id="manage-presets-from-member" type="button">Manage presets</button>
+        </label>
+        <label>Boss form
+          <select id="member-combatForm" name="combatForm">
+            <option value="standard">Standard encounter</option>
+            <option value="transformation">Hidden transformation</option>
+            <option value="multistage">Multi-stage boss fight</option>
+          </select>
+          <small class="field-hint">Transformation and multi-stage modes add separate stat blocks for generated sources only.</small>
         </label>
         <label class="full-field">Stat block source
           <select id="member-statBlockMode" name="statBlockMode">
@@ -379,6 +366,32 @@
     </form>
   </dialog>
 
+  <dialog id="world-dialog">
+    <form id="world-form">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Campaign setting</p>
+          <h2 id="world-dialog-title">New world</h2>
+        </div>
+        <button class="close-button" type="button" data-close="world-dialog" aria-label="Close">×</button>
+      </div>
+      <input id="world-id" type="hidden">
+      <div class="form-grid single-column">
+        <label>Name
+          <input id="world-name" required maxlength="80" placeholder="The Shattered Marches">
+        </label>
+        <label>Description
+          <textarea id="world-description-input" rows="4" maxlength="500" required placeholder="Describe the setting shared by this world's factions."></textarea>
+        </label>
+      </div>
+      <p class="settings-note">Every faction in this world shares its campaign clock, calendar, events, and schemes. Other worlds remain separate.</p>
+      <div class="dialog-actions">
+        <button class="button button-ghost" type="button" data-close="world-dialog">Cancel</button>
+        <button class="button button-gold" type="submit">Save world</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="organization-dialog">
     <form id="organization-form">
       <div class="dialog-header">
@@ -396,16 +409,14 @@
         <label>Description
           <textarea id="organization-description-input" rows="3" maxlength="400" required placeholder="What does this faction want, and who fears them?"></textarea>
         </label>
-        <label>Motto
-          <input id="organization-motto-input" maxlength="120" placeholder="From ruin, we rise.">
-        </label>
         <label>Threat
           <select id="organization-threat-input">
-            <option>Local</option>
-            <option selected>Regional</option>
-            <option>Kingdom-wide</option>
-            <option>World-ending</option>
+            <option value="Local">Local — CR 1–5</option>
+            <option value="Regional" selected>Regional — CR 5–12</option>
+            <option value="Kingdom-wide">Kingdom-wide — CR 10–20</option>
+            <option value="World-ending">World-ending — CR 18–30</option>
           </select>
+          <small class="field-hint">The highest tier receives the range maximum. Lower tiers step down toward the minimum.</small>
         </label>
         <label>Hierarchy tiers
           <textarea id="organization-tiers-input" rows="5" required placeholder="Leader&#10;Inner Circle&#10;Commanders&#10;Specialists&#10;Rank and File"></textarea>
@@ -474,15 +485,6 @@
         <label>Faction size
           <input id="faction-generator-size" type="number" min="3" max="30" value="10" required>
         </label>
-        <label>Overall danger
-          <select id="faction-generator-danger">
-            <option>Low</option>
-            <option>Moderate</option>
-            <option selected>High</option>
-            <option>Severe</option>
-            <option>Legendary</option>
-          </select>
-        </label>
         <label>Leadership style
           <select id="faction-generator-style">
             <option value="council">Council — multiple high-ranking leaders</option>
@@ -492,11 +494,12 @@
         </label>
         <label>Organization threat
           <select id="faction-generator-threat">
-            <option>Local</option>
-            <option selected>Regional</option>
-            <option>Kingdom-wide</option>
-            <option>World-ending</option>
+            <option value="Local">Local — CR 1–5</option>
+            <option value="Regional" selected>Regional — CR 5–12</option>
+            <option value="Kingdom-wide">Kingdom-wide — CR 10–20</option>
+            <option value="World-ending">World-ending — CR 18–30</option>
           </select>
+          <small class="field-hint">Generated member CR follows hierarchy position within this range.</small>
         </label>
         <label class="full-field">Hierarchy tiers
           <textarea id="faction-generator-tiers" rows="5">Leader&#10;Inner Circle&#10;Commanders&#10;Specialists&#10;Rank and File</textarea>
@@ -618,12 +621,12 @@
   <dialog id="relationship-dialog" class="wide-dialog">
     <div class="dialog-header">
       <div>
-        <p class="eyebrow">Command structure</p>
+        <p class="eyebrow">World factions</p>
         <h2>Relationship map</h2>
       </div>
       <button class="close-button" type="button" data-close="relationship-dialog" aria-label="Close">×</button>
     </div>
-    <p class="dialog-intro">Cards are arranged by hierarchy. Arrows show direct reporting relationships; select a card to open that member.</p>
+    <p class="dialog-intro">Factions in this world are shown side by side. The network below can connect members across factions, while reporting hierarchies remain faction-specific.</p>
     <div id="relationship-map" class="relationship-map"></div>
   </dialog>
 
@@ -693,8 +696,8 @@
   <dialog id="campaign-dialog" class="wide-dialog">
     <div class="dialog-header">
       <div>
-        <p class="eyebrow">Living campaign</p>
-        <h2 id="campaign-title">Campaign clock</h2>
+        <p class="eyebrow">Shared world campaign</p>
+        <h2 id="campaign-title">World campaign clock</h2>
       </div>
       <button class="close-button" type="button" data-close="campaign-dialog" aria-label="Close">×</button>
     </div>
@@ -727,8 +730,8 @@
     <div class="campaign-grid">
       <section class="campaign-column">
         <div class="subsection-heading">
-          <div><p class="eyebrow">Faction activity</p><h3>Event log</h3></div>
-          <button class="button button-secondary" id="new-campaign-event" type="button">+ Faction event</button>
+          <div><p class="eyebrow">World activity</p><h3>Event log</h3></div>
+          <button class="button button-secondary" id="new-campaign-event" type="button">+ World event</button>
         </div>
         <form id="campaign-event-form" class="campaign-form" hidden>
           <input id="campaign-event-id" type="hidden">
@@ -737,7 +740,7 @@
           </label>
           <label>Type
             <select id="campaign-event-type">
-              <option>Faction activity</option>
+              <option>World activity</option>
               <option>Encounter</option>
               <option>Betrayal</option>
               <option>Promotion</option>
@@ -1036,5 +1039,24 @@
   <datalist id="name-options"></datalist>
   <datalist id="title-options"></datalist>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="tour-overlay" class="tour-overlay" hidden>
+    <div id="tour-spotlight" class="tour-spotlight" aria-hidden="true"></div>
+    <section id="tour-card" class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-copy">
+      <div class="tour-card-heading">
+        <p id="tour-progress" class="eyebrow">Quick tour</p>
+        <button id="tour-close" class="close-button" type="button" aria-label="Close tour">×</button>
+      </div>
+      <h2 id="tour-title">Welcome to Nemesis Forge</h2>
+      <p id="tour-copy"></p>
+      <p id="tour-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+      <div class="tour-actions">
+        <button id="tour-skip" class="text-button" type="button">Skip tour</button>
+        <span class="action-spacer"></span>
+        <button id="tour-back" class="button button-ghost" type="button">Back</button>
+        <button id="tour-next" class="button button-gold" type="button">Next</button>
+      </div>
+      <p class="tour-key-hint">Use the arrow keys to move between steps · Esc closes the tour</p>
+    </section>
+  </div>
 </body>
 </html>
